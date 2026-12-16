@@ -1,0 +1,60 @@
+{% extends 'ADMIN/base.html' %}
+
+{% block title %}Update Diet Tip | Admin Console{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="glass-card p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h2 class="fw-bold text-white mb-0"><i class="bi bi-pencil-square me-2 text-warning"></i>Update Diet Tip</h2>
+        <a href="/view_diet_tips_admin" class="btn btn-neo-outline btn-sm">Back to Tips</a>
+      </div>
+
+      <form action="/update_diet_tip/{{ tip.id }}" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label neo-label">Title *</label>
+            <input type="text" name="title" value="{{ tip.title }}" class="form-control neo-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Category *</label>
+            <select name="category" class="form-select neo-control" required>
+              <option value="nutrition" {% if tip.category == 'nutrition' %}selected{% endif %}>Nutrition</option>
+              <option value="hydration" {% if tip.category == 'hydration' %}selected{% endif %}>Hydration</option>
+              <option value="lifestyle" {% if tip.category == 'lifestyle' %}selected{% endif %}>Lifestyle</option>
+              <option value="mental_health" {% if tip.category == 'mental_health' %}selected{% endif %}>Mental Health</option>
+              <option value="exercise" {% if tip.category == 'exercise' %}selected{% endif %}>Exercise</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Importance *</label>
+            <select name="importance" class="form-select neo-control" required>
+              <option value="essential" {% if tip.importance == 'essential' %}selected{% endif %}>Essential</option>
+              <option value="recommended" {% if tip.importance == 'recommended' %}selected{% endif %}>Recommended</option>
+              <option value="optional" {% if tip.importance == 'optional' %}selected{% endif %}>Optional</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">Description</label>
+            <textarea name="description" rows="3" class="form-control neo-control">{{ tip.description }}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">How to Implement</label>
+            <textarea name="how_to_implement" rows="3" class="form-control neo-control">{{ tip.how_to_implement }}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">Replace Image (optional)</label>
+            <input type="file" name="image" accept="image/*" class="form-control neo-control">
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+          <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-save me-1"></i> Update Tip</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
