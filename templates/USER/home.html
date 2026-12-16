@@ -1,0 +1,95 @@
+{% extends 'USER/base.html' %}
+
+{% block title %}Member Dashboard | NutriPulse AI{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <span class="neo-badge neo-badge-approved mb-2">Member Wellness Hub</span>
+    <h2 class="fw-bold text-white mb-1">Welcome back, {{ user.name }}</h2>
+    <p class="small text-secondary mb-0">
+      Goal: <strong class="text-info">{{ user.health_goal|default:"Not Set" }}</strong> &bull;
+      Preference: <strong class="text-success">{{ user.food_preference|default:"Balanced" }}</strong>
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/user_view_diet_plans" class="btn btn-neo-primary btn-sm"><i class="bi bi-calendar2-check me-1"></i> My Diet Plans</a>
+    <a href="/user_profile" class="btn btn-neo-outline btn-sm"><i class="bi bi-person-gear me-1"></i> Update Profile</a>
+  </div>
+</div>
+
+<div class="row g-3 g-md-4 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-tile">
+      <div class="stat-icon bg-info bg-opacity-10 text-info mb-3"><i class="bi bi-journal-medical"></i></div>
+      <div class="stat-value">{{ total_diet_plans }}</div>
+      <div class="stat-label mt-1">Total Diet Plans</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-tile">
+      <div class="stat-icon bg-success bg-opacity-10 text-success mb-3"><i class="bi bi-lightning-charge"></i></div>
+      <div class="stat-value">{{ active_diet_plans }}</div>
+      <div class="stat-label mt-1">Active Plans</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-tile">
+      <div class="stat-icon bg-warning bg-opacity-10 text-warning mb-3"><i class="bi bi-chat-dots"></i></div>
+      <div class="stat-value">{{ total_feedback }}</div>
+      <div class="stat-label mt-1">Feedback Submitted</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-tile">
+      <div class="stat-icon bg-danger bg-opacity-10 text-danger mb-3"><i class="bi bi-flag"></i></div>
+      <div class="stat-value">{{ total_reports }}</div>
+      <div class="stat-label mt-1">Support Reports</div>
+    </div>
+  </div>
+</div>
+
+<div class="glass-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="text-white fw-bold mb-0"><i class="bi bi-clock-history text-info me-2"></i>Recent Diet Plans</h5>
+    <a href="/user_view_diet_plans" class="small text-info text-decoration-none">View All <i class="bi bi-arrow-right"></i></a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table neo-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Type</th>
+          <th>Daily Calories</th>
+          <th>Status</th>
+          <th class="text-end">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in recent_diet_plans %}
+        <tr>
+          <td class="fw-semibold text-white">{{ p.title }}</td>
+          <td class="small">{{ p.get_diet_type_display }}</td>
+          <td class="text-warning fw-bold">{{ p.daily_calories }} kcal</td>
+          <td>
+            {% if p.is_active %}
+              <span class="neo-badge neo-badge-active">Active</span>
+            {% else %}
+              <span class="neo-badge neo-badge-inactive">Inactive</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="/user_view_diet_plan_details/{{ p.id }}" class="btn btn-neo-outline btn-sm">Open Plan</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center py-4 text-secondary">No diet plans assigned yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
