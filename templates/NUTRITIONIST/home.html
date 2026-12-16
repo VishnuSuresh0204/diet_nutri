@@ -1,0 +1,53 @@
+{% extends 'NUTRITIONIST/base.html' %}
+
+{% block title %}Nutritionist Dashboard | NutriPulse AI{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div class="d-flex align-items-center gap-3">
+    {% if nutritionist.profile_image %}
+      <img src="{{ nutritionist.profile_image.url }}" alt="{{ nutritionist.name }}" class="rounded-circle object-fit-cover border border-info" style="width: 60px; height: 60px;">
+    {% endif %}
+    <div>
+      <span class="neo-badge neo-badge-reviewed mb-2">Clinical Studio</span>
+      <h2 class="fw-bold text-white mb-1">Welcome, {{ nutritionist.name }}</h2>
+      <p class="small text-secondary mb-0">{{ nutritionist.qualification }} &bull; {{ nutritionist.specialization }}</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/add_diet_plan" class="btn btn-neo-primary btn-sm"><i class="bi bi-plus-circle me-1"></i> Create Diet Plan</a>
+    <a href="/nutritionist_profile" class="btn btn-neo-outline btn-sm"><i class="bi bi-person-gear me-1"></i> Profile</a>
+  </div>
+</div>
+
+<div class="row g-3 g-md-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-tile">
+      <div class="stat-icon bg-info bg-opacity-10 text-info mb-3"><i class="bi bi-journal-medical"></i></div>
+      <div class="stat-value">{{ total_diet_plans }}</div>
+      <div class="stat-label mt-1">Created Diet Plans</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-tile">
+      <div class="stat-icon bg-success bg-opacity-10 text-success mb-3"><i class="bi bi-lightning-charge"></i></div>
+      <div class="stat-value">{{ active_diet_plans }}</div>
+      <div class="stat-label mt-1">Active Client Plans</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-tile">
+      <div class="stat-icon bg-warning bg-opacity-10 text-warning mb-3"><i class="bi bi-chat-square-quote"></i></div>
+      <div class="stat-value">{{ total_feedback }}</div>
+      <div class="stat-label mt-1">Client Feedback</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-tile">
+      <div class="stat-icon bg-primary bg-opacity-10 text-primary mb-3"><i class="bi bi-people"></i></div>
+      <div class="stat-value">{{ total_users }}</div>
+      <div class="stat-label mt-1">Platform Members</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
