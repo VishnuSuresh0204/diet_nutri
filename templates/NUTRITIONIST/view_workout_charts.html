@@ -1,0 +1,27 @@
+{% extends 'NUTRITIONIST/base.html' %}
+
+{% block title %}Workout Food Charts | Nutritionist Studio{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar">
+  <h2 class="fw-bold text-white mb-1"><i class="bi bi-bar-chart-line me-2 text-info"></i>Workout Food Charts</h2>
+  <p class="small text-secondary mb-0">Reference fueling protocols for athletic &amp; fitness clients.</p>
+</div>
+
+<div class="row g-4">
+  {% for c in charts %}
+  <div class="col-lg-6">
+    <div class="glass-card glass-card-hover p-4 h-100">
+      {% if c.image %}
+        <img src="{{ c.image.url }}" alt="{{ c.title }}" class="w-100 rounded-3 object-fit-cover mb-3" style="height: 185px;">
+      {% endif %}
+      <h4 class="text-white fw-bold mb-1">{{ c.title }}</h4>
+      <p class="small text-info mb-3">{{ c.description }}</p>
+      <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 small text-light" style="white-space: pre-line;">{{ c.content }}</div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="glass-card p-5 text-center text-secondary">No workout food charts available.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}
