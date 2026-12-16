@@ -1,0 +1,42 @@
+{% extends 'ADMIN/base.html' %}
+
+{% block title %}All Feedback | Admin Console{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h2 class="fw-bold text-white mb-1"><i class="bi bi-chat-square-text me-2 text-info"></i>Platform Feedback</h2>
+    <p class="small text-secondary mb-0">Review member ratings and nutritionist responses.</p>
+  </div>
+  <a href="/admin_home" class="btn btn-neo-outline btn-sm"><i class="bi bi-arrow-left me-1"></i> Dashboard</a>
+</div>
+
+<div class="row g-3">
+  {% for fb in feedbacks %}
+  <div class="col-md-6">
+    <div class="glass-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <h5 class="text-white fw-bold mb-0">{{ fb.subject }}</h5>
+          <div class="small text-secondary">From <strong class="text-light">{{ fb.user.name }}</strong> {% if fb.nutritionist %}to <strong class="text-info">{{ fb.nutritionist.name }}</strong>{% endif %}</div>
+        </div>
+        <span class="neo-badge neo-badge-pending"><i class="bi bi-star-fill"></i> {{ fb.rating }}/5</span>
+      </div>
+      <p class="small text-light mb-2">{{ fb.message }}</p>
+      {% if fb.reply %}
+        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-info border-opacity-25 small">
+          <div class="text-info fw-semibold mb-1"><i class="bi bi-reply me-1"></i>Nutritionist Reply</div>
+          <div class="text-secondary">{{ fb.reply }}</div>
+        </div>
+      {% else %}
+        <span class="small text-secondary fst-italic">Awaiting reply</span>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="glass-card p-5 text-center text-secondary">No feedback submitted yet.</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
