@@ -1,0 +1,118 @@
+{% extends 'ADMIN/base.html' %}
+
+{% block title %}Admin Dashboard | NutriPulse AI{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <span class="neo-badge neo-badge-reviewed mb-2">System Overview</span>
+    <h2 class="fw-bold text-white mb-1">Admin Command Console</h2>
+    <p class="small text-secondary mb-0">Monitor users, approve nutritionists, curate food &amp; workout data, and resolve reports.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/add_food" class="btn btn-neo-primary btn-sm"><i class="bi bi-plus-circle me-1"></i> Add Food</a>
+    <a href="/add_diet_tip" class="btn btn-neo-outline btn-sm"><i class="bi bi-lightbulb me-1"></i> Add Tip</a>
+    <a href="/add_workout_chart" class="btn btn-neo-outline btn-sm"><i class="bi bi-bar-chart-line me-1"></i> Add Chart</a>
+  </div>
+</div>
+
+<div class="row g-3 g-md-4 mb-4">
+  <div class="col-6 col-md-4 col-lg-3">
+    <div class="stat-tile">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-people"></i></div>
+        <a href="/view_users" class="small text-info text-decoration-none">View <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="stat-value">{{ total_users }}</div>
+      <div class="stat-label mt-1">Total Users</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-4 col-lg-3">
+    <div class="stat-tile">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-person-badge"></i></div>
+        <a href="/view_nutritionists" class="small text-info text-decoration-none">Manage <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="stat-value">{{ total_nutritionists }}</div>
+      <div class="stat-label mt-1">Nutritionists ({{ approved_nutritionists }} Approved)</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-4 col-lg-3">
+    <div class="stat-tile">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-hourglass-split"></i></div>
+        <a href="/view_nutritionists" class="small text-warning text-decoration-none">Review <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="stat-value">{{ pending_nutritionists }}</div>
+      <div class="stat-label mt-1">Pending Approvals</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-4 col-lg-3">
+    <div class="stat-tile">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-egg-fried"></i></div>
+        <a href="/view_foods_admin" class="small text-success text-decoration-none">Database <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="stat-value">{{ total_foods }}</div>
+      <div class="stat-label mt-1">Foods Cataloged</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-4 col-lg-3">
+    <div class="stat-tile">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-journal-medical"></i></div>
+        <a href="/admin_view_diet_plans" class="small text-info text-decoration-none">Plans <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="stat-value">{{ total_diet_plans }}</div>
+      <div class="stat-label mt-1">Diet Plans ({{ active_diet_plans }} Active)</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-4 col-lg-3">
+    <div class="stat-tile">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-lightbulb"></i></div>
+        <a href="/view_diet_tips_admin" class="small text-warning text-decoration-none">Tips <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="stat-value">{{ total_diet_tips }}</div>
+      <div class="stat-label mt-1">Diet Tips</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-4 col-lg-3">
+    <div class="stat-tile">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-bar-chart-line"></i></div>
+        <a href="/view_workout_charts_admin" class="small text-success text-decoration-none">Charts <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="stat-value">{{ total_workout_charts }}</div>
+      <div class="stat-label mt-1">Workout Charts</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-4 col-lg-3">
+    <div class="stat-tile">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-flag"></i></div>
+        <a href="/admin_view_reports" class="small text-danger text-decoration-none">Resolve <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="stat-value">{{ total_reports }}</div>
+      <div class="stat-label mt-1">Reports ({{ pending_reports }} Pending)</div>
+    </div>
+  </div>
+</div>
+
+<div class="glass-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h5 class="text-white fw-bold mb-1"><i class="bi bi-chat-square-text text-info me-2"></i>Member Feedback Pulse</h5>
+      <p class="small text-secondary mb-0">Total feedback entries logged across the platform: <strong class="text-white">{{ total_feedback }}</strong></p>
+    </div>
+    <a href="/admin_view_feedback" class="btn btn-neo-outline btn-sm">Inspect All Feedback</a>
+  </div>
+</div>
+{% endblock %}
