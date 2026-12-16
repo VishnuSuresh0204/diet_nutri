@@ -1,0 +1,63 @@
+{% extends 'ADMIN/base.html' %}
+
+{% block title %}Add Diet Tip | Admin Console{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="glass-card p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="fw-bold text-white mb-1"><i class="bi bi-lightbulb me-2 text-warning"></i>Add Diet Tip</h2>
+          <p class="small text-secondary mb-0">Publish actionable nutrition and lifestyle guidance.</p>
+        </div>
+        <a href="/view_diet_tips_admin" class="btn btn-neo-outline btn-sm">View Diet Tips</a>
+      </div>
+
+      <form action="/add_diet_tip" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label neo-label">Title *</label>
+            <input type="text" name="title" class="form-control neo-control" placeholder="e.g. Morning Electrolyte Hydration" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Category *</label>
+            <select name="category" class="form-select neo-control" required>
+              <option value="nutrition">Nutrition</option>
+              <option value="hydration">Hydration</option>
+              <option value="lifestyle">Lifestyle</option>
+              <option value="mental_health">Mental Health</option>
+              <option value="exercise">Exercise</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Importance *</label>
+            <select name="importance" class="form-select neo-control" required>
+              <option value="essential">Essential</option>
+              <option value="recommended" selected>Recommended</option>
+              <option value="optional">Optional</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">Description</label>
+            <textarea name="description" rows="3" class="form-control neo-control" placeholder="Explain the benefit and science behind this tip"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">How to Implement</label>
+            <textarea name="how_to_implement" rows="3" class="form-control neo-control" placeholder="Step-by-step daily habit instructions"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">Image (optional)</label>
+            <input type="file" name="image" accept="image/*" class="form-control neo-control">
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+          <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-check-lg me-1"></i> Publish Tip</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
