@@ -1,0 +1,65 @@
+{% extends 'NUTRITIONIST/base.html' %}
+
+{% block title %}My Profile | Nutritionist Studio{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="glass-card p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <span class="neo-badge neo-badge-{{ nutritionist.status }} mb-2">{{ nutritionist.get_status_display }}</span>
+          <h2 class="fw-bold text-white mb-0">{{ nutritionist.name }}</h2>
+        </div>
+        <a href="/nutritionist_home" class="btn btn-neo-outline btn-sm">Back to Dashboard</a>
+      </div>
+
+      <form action="/nutritionist_profile" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label neo-label">Full Name *</label>
+            <input type="text" name="name" value="{{ nutritionist.name }}" class="form-control neo-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Email *</label>
+            <input type="email" name="email" value="{{ nutritionist.email }}" class="form-control neo-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Phone *</label>
+            <input type="text" name="phone" value="{{ nutritionist.phone }}" class="form-control neo-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Experience (Years)</label>
+            <input type="number" name="experience" value="{{ nutritionist.experience }}" class="form-control neo-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Qualification *</label>
+            <input type="text" name="qualification" value="{{ nutritionist.qualification }}" class="form-control neo-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Specialization *</label>
+            <input type="text" name="specialization" value="{{ nutritionist.specialization }}" class="form-control neo-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Update Certificate (optional)</label>
+            <input type="file" name="certificate" class="form-control neo-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Update Profile Image (optional)</label>
+            <input type="file" name="profile_image" accept="image/*" class="form-control neo-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">Address</label>
+            <textarea name="address" rows="2" class="form-control neo-control">{{ nutritionist.address }}</textarea>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+          <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-save me-1"></i> Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
