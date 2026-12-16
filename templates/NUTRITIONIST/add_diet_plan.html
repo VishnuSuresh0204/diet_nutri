@@ -1,0 +1,104 @@
+{% extends 'NUTRITIONIST/base.html' %}
+
+{% block title %}Create Diet Plan | Nutritionist Studio{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="glass-card p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="fw-bold text-white mb-1"><i class="bi bi-journal-plus me-2 text-info"></i>Create Diet Plan</h2>
+          <p class="small text-secondary mb-0">Assign a personalized meal protocol and calorie target to a member.</p>
+        </div>
+        <a href="/nutritionist_diet_plans" class="btn btn-neo-outline btn-sm">My Diet Plans</a>
+      </div>
+
+      <form action="/add_diet_plan" method="POST">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label neo-label">Select Member *</label>
+            <select name="user" class="form-select neo-control" required>
+              <option value="">Choose a user</option>
+              {% for u in users %}
+                <option value="{{ u.id }}">{{ u.name }} ({{ u.health_goal|default:"No goal" }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Plan Title *</label>
+            <input type="text" name="title" class="form-control neo-control" placeholder="e.g. 8-Week Lean Metabolic Protocol" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label neo-label">Diet Type *</label>
+            <select name="diet_type" class="form-select neo-control" required>
+              <option value="balanced">Balanced</option>
+              <option value="low_carb">Low Carb</option>
+              <option value="low_fat">Low Fat</option>
+              <option value="high_protein">High Protein</option>
+              <option value="keto">Keto</option>
+              <option value="vegan">Vegan</option>
+              <option value="mediterranean">Mediterranean</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label neo-label">Goal *</label>
+            <select name="goal" class="form-select neo-control" required>
+              <option value="maintenance">Maintenance</option>
+              <option value="weight_loss">Weight Loss</option>
+              <option value="weight_gain">Weight Gain</option>
+              <option value="muscle_building">Muscle Building</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label neo-label">Daily Calories (kcal)</label>
+            <input type="number" step="1" name="daily_calories" class="form-control neo-control" value="2000">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label neo-label">Description *</label>
+            <textarea name="description" rows="2" class="form-control neo-control" placeholder="Overview and dietary strategy" required></textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label neo-label">Breakfast</label>
+            <textarea name="breakfast" rows="2" class="form-control neo-control" placeholder="Morning meal details"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Lunch</label>
+            <textarea name="lunch" rows="2" class="form-control neo-control" placeholder="Midday meal details"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Dinner</label>
+            <textarea name="dinner" rows="2" class="form-control neo-control" placeholder="Evening meal details"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Snacks</label>
+            <textarea name="snack" rows="2" class="form-control neo-control" placeholder="Healthy snacks &amp; hydration"></textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label neo-label">Start Date</label>
+            <input type="date" name="start_date" class="form-control neo-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">End Date</label>
+            <input type="date" name="end_date" class="form-control neo-control">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label neo-label">Additional Notes / Content</label>
+            <textarea name="content" rows="3" class="form-control neo-control" placeholder="Supplements, water intake, or restrictions"></textarea>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+          <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-check-circle me-1"></i> Create Diet Plan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
