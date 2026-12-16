@@ -1,0 +1,474 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TrackParcel | Smart Courier & Logistics System{% endblock %}</title>
+  
+  <!-- Favicons -->
+  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+  <link href="{% static 'assets/img/apple-touch-icon.png' %}" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/aos/aos.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/glightbox/css/glightbox.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/swiper/swiper-bundle.min.css' %}" rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href="{% static 'assets/css/main.css' %}" rel="stylesheet">
+
+  <style>
+    :root {
+      --tp-primary: #1d4ed8;
+      --tp-primary-light: #3b82f6;
+      --tp-primary-dark: #1e3a8a;
+      --tp-accent: #f97316;
+      --tp-accent-hover: #ea580c;
+      --tp-success: #10b981;
+      --tp-warning: #f59e0b;
+      --tp-danger: #ef4444;
+      --tp-dark: #0f172a;
+      --tp-surface: #f8fafc;
+      --tp-card-bg: #ffffff;
+      --tp-border: #e2e8f0;
+      --tp-muted: #64748b;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--tp-surface);
+      color: #334155;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+    }
+
+    /* Top Strip */
+    .tp-navbar-top {
+      background: #091224;
+      color: #94a3b8;
+      font-size: 0.84rem;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tp-navbar-top a {
+      color: #cbd5e1;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .tp-navbar-top a:hover {
+      color: var(--tp-accent);
+    }
+
+    /* Main Navbar */
+    .tp-navbar-main {
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      border-bottom: 1px solid var(--tp-border);
+      padding: 12px 0;
+    }
+
+    .tp-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .tp-brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #f97316 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.35rem;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.25);
+    }
+
+    .tp-brand-title {
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .tp-brand-title span {
+      color: #f97316;
+    }
+
+    .tp-brand-subtitle {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .nav-link-tp {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: #334155 !important;
+      padding: 8px 14px !important;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link-tp:hover {
+      color: var(--tp-primary) !important;
+      background: #eff6ff;
+    }
+
+    .btn-tp-primary {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff !important;
+      border: none;
+      font-weight: 600;
+      padding: 8px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      transition: all 0.25s ease;
+    }
+
+    .btn-tp-primary:hover {
+      background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn-tp-accent {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff !important;
+      border: none;
+      font-weight: 600;
+      padding: 8px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.28);
+      transition: all 0.25s ease;
+    }
+
+    .btn-tp-accent:hover {
+      background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+      transform: translateY(-1px);
+    }
+
+    .tp-card {
+      background: var(--tp-card-bg);
+      border: 1px solid var(--tp-border);
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .tp-header-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: white;
+      padding: 40px 0;
+      border-bottom: 3px solid var(--tp-accent);
+      margin-bottom: 2rem;
+    }
+
+    /* Badges */
+    .badge-status {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-Booked { background: #fef3c7; color: #b45309; }
+    .badge-Picked-Up { background: #e0f2fe; color: #0369a1; }
+    .badge-In-Transit { background: #e0e7ff; color: #4338ca; }
+    .badge-At-Branch { background: #f3e8ff; color: #7e22ce; }
+    .badge-Out-for-Delivery { background: #ffedd5; color: #c2410c; }
+    .badge-Delivered { background: #dcfce7; color: #15803d; }
+    .badge-Delayed { background: #fee2e2; color: #b91c1c; }
+    .badge-Cancelled { background: #f1f5f9; color: #64748b; }
+    .badge-Returned { background: #fce7f3; color: #be185d; }
+
+    .pulse-dot-green {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      box-shadow: 0 0 0 rgba(16, 185, 129, 0.6);
+      animation: pulse-green 1.8s infinite;
+    }
+
+    @keyframes pulse-green {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* Tables */
+    .table-modern {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--tp-border);
+    }
+
+    .table-modern thead th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--tp-border);
+    }
+
+    .table-modern tbody td {
+      padding: 14px 16px;
+      vertical-align: middle;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.92rem;
+    }
+
+    /* Flash Alerts */
+    .flash-alert {
+      border-radius: 12px;
+      border: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Footer */
+    .tp-footer {
+      margin-top: auto;
+      background: #091224;
+      color: #94a3b8;
+      padding: 50px 0 25px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tp-footer h5 {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 18px;
+    }
+
+    .tp-footer a {
+      color: #94a3b8;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .tp-footer a:hover {
+      color: var(--tp-accent);
+    }
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- Top Strip -->
+  <div class="tp-navbar-top">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center">
+        <span class="me-3 d-none d-sm-inline-flex align-items-center gap-2">
+          <span class="pulse-dot-green"></span>
+          <span class="text-white fw-semibold">COURIER DISPATCH ACTIVE</span>
+        </span>
+        <span class="me-3"><i class="bi bi-truck me-1 text-warning"></i> Nationwide Express Logistics</span>
+        <span class="d-none d-lg-inline text-secondary">|</span>
+        <span class="d-none d-lg-inline ms-3"><i class="bi bi-shield-check me-1 text-success"></i> 100% Insured Deliveries</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <a href="/public_track_parcel/"><i class="bi bi-geo-alt me-1 text-warning"></i> Quick Track</a>
+        <a href="/login/"><i class="bi bi-box-arrow-in-right me-1"></i> Sign In</a>
+        <a href="/customer_registration/" class="d-none d-md-inline"><i class="bi bi-person-plus me-1"></i> Register</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation (Public) -->
+  <nav class="navbar navbar-expand-lg tp-navbar-main sticky-top">
+    <div class="container">
+      <a class="tp-brand" href="/">
+        <div class="tp-brand-icon">
+          <i class="bi bi-box-seam-fill"></i>
+        </div>
+        <div>
+          <h1 class="tp-brand-title">Track<span>Parcel</span></h1>
+          <p class="tp-brand-subtitle">Smart Courier & Freight System</p>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#tpPublicNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="tpPublicNav">
+        <ul class="navbar-nav me-auto ms-lg-4">
+          <li class="nav-item">
+            <a class="nav-link nav-link-tp" href="/"><i class="bi bi-house-door me-1"></i> Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-tp" href="/public_track_parcel/"><i class="bi bi-search me-1"></i> Track Parcel</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-tp" href="/#services"><i class="bi bi-lightning-charge me-1"></i> Delivery Services</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-tp" href="/#how-it-works"><i class="bi bi-diagram-3 me-1"></i> How It Works</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-tp" href="/#contact"><i class="bi bi-headset me-1"></i> Support</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+          <a href="/login/" class="btn btn-outline-primary btn-sm px-3 fw-semibold">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Login
+          </a>
+          <div class="dropdown">
+            <button class="btn btn-tp-accent btn-sm dropdown-toggle fw-semibold" type="button" data-bs-toggle="dropdown">
+              <i class="bi bi-person-plus me-1"></i> Register
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+              <li>
+                <a class="dropdown-item py-2" href="/customer_registration/">
+                  <i class="bi bi-person me-2 text-primary"></i> As Customer
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-2" href="/agent_registration/">
+                  <i class="bi bi-bicycle me-2 text-success"></i> As Delivery Agent
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="container mt-3">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show flash-alert" role="alert">
+          <div class="d-flex align-items-center">
+            {% if message.tags == 'error' or message.tags == 'danger' %}
+              <i class="bi bi-exclamation-octagon-fill text-danger fs-5 me-2"></i>
+            {% elif message.tags == 'success' %}
+              <i class="bi bi-check-circle-fill text-success fs-5 me-2"></i>
+            {% else %}
+              <i class="bi bi-info-circle-fill text-primary fs-5 me-2"></i>
+            {% endif %}
+            <div class="fw-semibold">{{ message }}</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- Main Content Block -->
+  <main class="flex-grow-1">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <!-- Public Footer -->
+  <footer class="tp-footer">
+    <div class="container">
+      <div class="row g-4 mb-4">
+        <div class="col-lg-4 col-md-6">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="tp-brand-icon" style="width: 36px; height: 36px; font-size: 1.1rem;">
+              <i class="bi bi-box-seam-fill"></i>
+            </div>
+            <h5 class="mb-0 text-white">Track<span class="text-warning">Parcel</span></h5>
+          </div>
+          <p class="small text-secondary">
+            Next-generation parcel delivery and courier tracking ecosystem. Connecting senders, branches, and delivery agents with real-time transit status, safe handling, and guaranteed delivery times.
+          </p>
+          <div class="d-flex gap-2 mt-3">
+            <span class="badge bg-dark border border-secondary text-info"><i class="bi bi-shield-check me-1"></i> 100% Insured</span>
+            <span class="badge bg-dark border border-secondary text-success"><i class="bi bi-lightning-charge me-1"></i> Same Day Express</span>
+          </div>
+        </div>
+
+        <div class="col-lg-2 col-md-6">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><a href="/"><i class="bi bi-chevron-right me-1"></i> Home</a></li>
+            <li class="mb-2"><a href="/public_track_parcel/"><i class="bi bi-chevron-right me-1"></i> Track Parcel</a></li>
+            <li class="mb-2"><a href="/login/"><i class="bi bi-chevron-right me-1"></i> Sign In</a></li>
+            <li class="mb-2"><a href="/customer_registration/"><i class="bi bi-chevron-right me-1"></i> Customer Register</a></li>
+            <li class="mb-2"><a href="/agent_registration/"><i class="bi bi-chevron-right me-1"></i> Agent Register</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <h5>Courier Services</h5>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><span class="text-light"><i class="bi bi-check2 text-success me-1"></i> Standard Surface Cargo (₹50)</span></li>
+            <li class="mb-2"><span class="text-light"><i class="bi bi-check2 text-success me-1"></i> Air Express Courier (₹100)</span></li>
+            <li class="mb-2"><span class="text-light"><i class="bi bi-check2 text-success me-1"></i> Same-Day Hyperlocal (₹150)</span></li>
+            <li class="mb-2"><span class="text-light"><i class="bi bi-check2 text-success me-1"></i> Real-time Branch Transit Tracking</span></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <h5>Dispatch & Helpline</h5>
+          <p class="small mb-2"><i class="bi bi-geo-alt me-2 text-warning"></i> National Hub Logistics Headquarters</p>
+          <p class="small mb-2"><i class="bi bi-envelope me-2 text-warning"></i> support@trackparcel-express.com</p>
+          <p class="small mb-2"><i class="bi bi-telephone-fill me-2 text-warning"></i> Toll-Free: 1800-PARCEL-24</p>
+          <p class="small text-muted mb-0"><i class="bi bi-clock me-2 text-warning"></i> Operations: 24/7/365</p>
+        </div>
+      </div>
+
+      <div class="pt-3 border-top border-secondary text-center small text-secondary">
+        <p class="mb-0">© 2026 TrackParcel Courier & Delivery Management System. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Vendor JS Files -->
+  <script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/aos/aos.js' %}"></script>
+  <script src="{% static 'assets/vendor/glightbox/js/glightbox.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/swiper/swiper-bundle.min.js' %}"></script>
+  <script src="{% static 'assets/js/main.js' %}"></script>
+
+  <script>
+    if (typeof AOS !== 'undefined') {
+      AOS.init({ duration: 800, easing: 'ease-in-out', once: true });
+    }
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>
