@@ -1,0 +1,95 @@
+{% extends 'ADMIN/base.html' %}
+
+{% block title %}Manage Nutritionists | Admin Console{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h2 class="fw-bold text-white mb-1"><i class="bi bi-person-badge me-2 text-info"></i>Nutritionists</h2>
+    <p class="small text-secondary mb-0">Verify qualifications, approve or reject applications, and manage specialists.</p>
+  </div>
+  <a href="/admin_home" class="btn btn-neo-outline btn-sm"><i class="bi bi-arrow-left me-1"></i> Dashboard</a>
+</div>
+
+<div class="neo-table-wrap">
+  <div class="table-responsive">
+    <table class="table neo-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Specialist</th>
+          <th>Credentials</th>
+          <th>Contact</th>
+          <th>Docs</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for n in nutritionists %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if n.profile_image %}
+                <img src="{{ n.profile_image.url }}" alt="{{ n.name }}" class="rounded-circle object-fit-cover" style="width: 38px; height: 38px;">
+              {% else %}
+                <div class="rounded-circle bg-info bg-opacity-10 text-info d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                  <i class="bi bi-person"></i>
+                </div>
+              {% endif %}
+              <div>
+                <div class="fw-semibold text-white">{{ n.name }}</div>
+                <div class="small text-secondary">@{{ n.login.username }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="small">
+            <div class="text-white">{{ n.qualification }}</div>
+            <div class="text-secondary">{{ n.specialization }} &bull; {{ n.experience }} yrs</div>
+          </td>
+          <td class="small">
+            <div>{{ n.email }}</div>
+            <div class="text-secondary">{{ n.phone }}</div>
+          </td>
+          <td class="small">
+            {% if n.certificate %}
+              <a href="{{ n.certificate.url }}" target="_blank" class="btn btn-neo-outline btn-sm py-1 px-2"><i class="bi bi-file-earmark-text me-1"></i>Cert</a>
+            {% else %}
+              <span class="text-secondary">None</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="neo-badge neo-badge-{{ n.status }}">{{ n.get_status_display }}</span>
+          </td>
+          <td class="text-end">
+            <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+              {% if n.status != 'approved' %}
+              <form action="/approve_nutritionist/{{ n.id }}" method="POST" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-neo-success btn-sm"><i class="bi bi-check-lg"></i> Approve</button>
+              </form>
+              {% endif %}
+              {% if n.status != 'rejected' %}
+              <form action="/reject_nutritionist/{{ n.id }}" method="POST" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-neo-outline btn-sm text-warning"><i class="bi bi-x-lg"></i> Reject</button>
+              </form>
+              {% endif %}
+              <form action="/delete_nutritionist/{{ n.id }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this nutritionist permanently?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-neo-danger btn-sm"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-4 text-secondary">No nutritionists registered yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
