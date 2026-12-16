@@ -1,0 +1,121 @@
+{% extends 'commen.html' %}
+
+{% block title %}User Registration | NutriPulse AI{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="glass-card p-4 p-md-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+          <div>
+            <span class="neo-badge neo-badge-approved mb-2">Member Onboarding</span>
+            <h2 class="fw-bold text-white mb-1">Create Your Wellness Profile</h2>
+            <p class="small text-secondary mb-0">Provide your biometric and dietary preferences for tailored nutrition plans.</p>
+          </div>
+          <a href="/login" class="btn btn-neo-outline btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Login</a>
+        </div>
+
+        <form action="/user_registration" method="POST">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label neo-label">Full Name *</label>
+              <input type="text" name="name" class="form-control neo-control" placeholder="e.g. Aarav Nair" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label neo-label">Username *</label>
+              <input type="text" name="username" class="form-control neo-control" placeholder="Choose a unique username" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label neo-label">Email Address *</label>
+              <input type="email" name="email" class="form-control neo-control" placeholder="you@example.com" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label neo-label">Phone Number *</label>
+              <input type="text" name="phone" class="form-control neo-control" placeholder="+91 9876543210" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label neo-label">Password *</label>
+              <input type="password" name="password" class="form-control neo-control" placeholder="Create password" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label neo-label">Confirm Password *</label>
+              <input type="password" name="confirm_password" class="form-control neo-control" placeholder="Repeat password" required>
+            </div>
+
+            <div class="col-md-3 col-6">
+              <label class="form-label neo-label">Age</label>
+              <input type="number" name="age" min="1" max="120" class="form-control neo-control" placeholder="Years">
+            </div>
+            <div class="col-md-3 col-6">
+              <label class="form-label neo-label">Gender</label>
+              <select name="gender" class="form-select neo-control">
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="col-md-3 col-6">
+              <label class="form-label neo-label">Height (cm)</label>
+              <input type="number" step="0.1" name="height" class="form-control neo-control" placeholder="e.g. 172">
+            </div>
+            <div class="col-md-3 col-6">
+              <label class="form-label neo-label">Weight (kg)</label>
+              <input type="number" step="0.1" name="weight" class="form-control neo-control" placeholder="e.g. 68">
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label neo-label">Activity Level</label>
+              <select name="activity_level" class="form-select neo-control">
+                <option value="">Select Level</option>
+                <option value="Sedentary">Sedentary</option>
+                <option value="Lightly Active">Lightly Active</option>
+                <option value="Moderately Active">Moderately Active</option>
+                <option value="Very Active">Very Active</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label neo-label">Food Preference</label>
+              <select name="food_preference" class="form-select neo-control">
+                <option value="">Select Preference</option>
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Non-Vegetarian">Non-Vegetarian</option>
+                <option value="Vegan">Vegan</option>
+                <option value="Eggetarian">Eggetarian</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label neo-label">Health Goal</label>
+              <select name="health_goal" class="form-select neo-control">
+                <option value="">Select Goal</option>
+                <option value="Weight Loss">Weight Loss</option>
+                <option value="Weight Gain">Weight Gain</option>
+                <option value="Muscle Building">Muscle Building</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label neo-label">Allergies</label>
+              <textarea name="allergies" rows="2" class="form-control neo-control" placeholder="e.g. Peanuts, Lactose, Gluten (optional)"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label neo-label">Address</label>
+              <textarea name="address" rows="2" class="form-control neo-control" placeholder="Your residential address (optional)"></textarea>
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex flex-wrap gap-2 justify-content-end">
+            <button type="submit" class="btn btn-neo-primary px-4 py-2">
+              <i class="bi bi-check-circle me-2"></i> Complete Registration
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
