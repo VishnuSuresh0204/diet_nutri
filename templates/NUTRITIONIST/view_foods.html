@@ -1,0 +1,53 @@
+{% extends 'NUTRITIONIST/base.html' %}
+
+{% block title %}Food Database | Nutritionist Studio{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <h2 class="fw-bold text-white mb-1"><i class="bi bi-egg-fried me-2 text-info"></i>Food &amp; Macro Reference</h2>
+    <p class="small text-secondary mb-0">Lookup calorie and macronutrient densities for client diet plans.</p>
+  </div>
+  <form action="/nutritionist_view_foods" method="GET" class="d-flex gap-2">
+    <input type="text" name="search" value="{{ search|default:'' }}" class="form-control neo-control form-control-sm" placeholder="Search food name...">
+    <button type="submit" class="btn btn-neo-primary btn-sm px-3"><i class="bi bi-search"></i></button>
+  </form>
+</div>
+
+<div class="neo-table-wrap">
+  <div class="table-responsive">
+    <table class="table neo-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Food</th>
+          <th>Category</th>
+          <th>Serving</th>
+          <th>Calories</th>
+          <th>Protein</th>
+          <th>Carbs</th>
+          <th>Fats</th>
+          <th>Fiber</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in foods %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td class="fw-semibold text-white">{{ f.name }}</td>
+          <td><span class="neo-badge neo-badge-reviewed">{{ f.get_category_display }}</span></td>
+          <td class="small text-secondary">{{ f.serving_size }}</td>
+          <td class="fw-bold text-warning">{{ f.calories }} kcal</td>
+          <td>{{ f.protein }}g</td>
+          <td>{{ f.carbohydrates }}g</td>
+          <td>{{ f.fats }}g</td>
+          <td>{{ f.fiber }}g</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="text-center py-4 text-secondary">No foods found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
