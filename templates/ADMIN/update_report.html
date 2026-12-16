@@ -1,0 +1,47 @@
+{% extends 'ADMIN/base.html' %}
+
+{% block title %}Update Report | Admin Console{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="glass-card p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <span class="neo-badge neo-badge-{{ report.status }} mb-2">{{ report.get_status_display }}</span>
+          <h2 class="fw-bold text-white mb-0">{{ report.subject }}</h2>
+          <p class="small text-secondary mb-0">Submitted by {{ report.user.name }} &bull; {{ report.get_report_type_display }}</p>
+        </div>
+        <a href="/admin_view_reports" class="btn btn-neo-outline btn-sm">Back to Reports</a>
+      </div>
+
+      <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-4">
+        <div class="small text-info fw-semibold mb-1">Report Description</div>
+        <p class="small text-light mb-0" style="white-space: pre-line;">{{ report.description }}</p>
+      </div>
+
+      <form action="/update_report/{{ report.id }}" method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label neo-label">Resolution Status *</label>
+          <select name="status" class="form-select neo-control" required>
+            <option value="pending" {% if report.status == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="reviewed" {% if report.status == 'reviewed' %}selected{% endif %}>Reviewed</option>
+            <option value="resolved" {% if report.status == 'resolved' %}selected{% endif %}>Resolved</option>
+            <option value="rejected" {% if report.status == 'rejected' %}selected{% endif %}>Rejected</option>
+          </select>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label neo-label">Admin Response</label>
+          <textarea name="admin_response" rows="4" class="form-control neo-control" placeholder="Enter official resolution notes...">{{ report.admin_response }}</textarea>
+        </div>
+
+        <div class="d-flex justify-content-end">
+          <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-check2-circle me-1"></i> Save Response</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
