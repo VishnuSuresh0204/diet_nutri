@@ -1,0 +1,47 @@
+{% extends 'USER/base.html' %}
+
+{% block title %}Food Database | User Portal{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <h2 class="fw-bold text-white mb-1"><i class="bi bi-egg-fried me-2 text-success"></i>Food &amp; Macro Explorer</h2>
+    <p class="small text-secondary mb-0">Inspect calories, protein, carbs, fats, and fiber per serving.</p>
+  </div>
+  <form action="/user_view_foods" method="GET" class="d-flex gap-2">
+    <input type="text" name="search" value="{{ search|default:'' }}" class="form-control neo-control form-control-sm" placeholder="Search food name...">
+    <button type="submit" class="btn btn-neo-primary btn-sm px-3"><i class="bi bi-search"></i></button>
+  </form>
+</div>
+
+<div class="row g-4">
+  {% for f in foods %}
+  <div class="col-sm-6 col-lg-4">
+    <div class="glass-card glass-card-hover p-4 h-100">
+      {% if f.image %}
+        <img src="{{ f.image.url }}" alt="{{ f.name }}" class="w-100 rounded-3 object-fit-cover mb-3" style="height: 150px;">
+      {% endif %}
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="neo-badge neo-badge-reviewed">{{ f.get_category_display }}</span>
+        <span class="small text-secondary">{{ f.serving_size }}</span>
+      </div>
+      <h5 class="text-white fw-bold mb-1">{{ f.name }}</h5>
+      <div class="fs-5 fw-bold text-warning mb-2">{{ f.calories }} kcal</div>
+      <div class="row g-2 text-center small mb-2">
+        <div class="col-3"><div class="p-2 rounded bg-dark bg-opacity-50"><div class="text-info fw-bold">{{ f.protein }}g</div><div class="text-secondary" style="font-size:0.7rem;">Prot</div></div></div>
+        <div class="col-3"><div class="p-2 rounded bg-dark bg-opacity-50"><div class="text-success fw-bold">{{ f.carbohydrates }}g</div><div class="text-secondary" style="font-size:0.7rem;">Carb</div></div></div>
+        <div class="col-3"><div class="p-2 rounded bg-dark bg-opacity-50"><div class="text-warning fw-bold">{{ f.fats }}g</div><div class="text-secondary" style="font-size:0.7rem;">Fat</div></div></div>
+        <div class="col-3"><div class="p-2 rounded bg-dark bg-opacity-50"><div class="text-light fw-bold">{{ f.fiber }}g</div><div class="text-secondary" style="font-size:0.7rem;">Fib</div></div></div>
+      </div>
+      {% if f.description %}
+        <p class="small text-secondary mb-0">{{ f.description|truncatewords:18 }}</p>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="glass-card p-5 text-center text-secondary">No foods matched your query.</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
