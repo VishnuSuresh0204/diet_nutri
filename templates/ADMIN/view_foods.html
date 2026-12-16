@@ -1,0 +1,63 @@
+{% extends 'ADMIN/base.html' %}
+
+{% block title %}Food Database | Admin Console{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h2 class="fw-bold text-white mb-1"><i class="bi bi-egg-fried me-2 text-info"></i>Food Database</h2>
+    <p class="small text-secondary mb-0">Manage nutritional items and macro profiles.</p>
+  </div>
+  <a href="/add_food" class="btn btn-neo-primary btn-sm"><i class="bi bi-plus-circle me-1"></i> Add Food</a>
+</div>
+
+<div class="neo-table-wrap">
+  <div class="table-responsive">
+    <table class="table neo-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Food</th>
+          <th>Category</th>
+          <th>Serving</th>
+          <th>Calories</th>
+          <th>Macros (P / C / F / Fib)</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in foods %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if f.image %}
+                <img src="{{ f.image.url }}" alt="{{ f.name }}" class="rounded-3 object-fit-cover" style="width: 40px; height: 40px;">
+              {% endif %}
+              <span class="fw-semibold text-white">{{ f.name }}</span>
+            </div>
+          </td>
+          <td><span class="neo-badge neo-badge-reviewed">{{ f.get_category_display }}</span></td>
+          <td class="small text-secondary">{{ f.serving_size }}</td>
+          <td class="fw-bold text-warning">{{ f.calories }} kcal</td>
+          <td class="small">{{ f.protein }}g / {{ f.carbohydrates }}g / {{ f.fats }}g / {{ f.fiber }}g</td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <a href="/update_food/{{ f.id }}" class="btn btn-neo-outline btn-sm"><i class="bi bi-pencil"></i></a>
+              <form action="/delete_food/{{ f.id }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this food item?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-neo-danger btn-sm"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-4 text-secondary">No foods added yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
