@@ -1,0 +1,106 @@
+{% extends 'NUTRITIONIST/base.html' %}
+
+{% block title %}Update Diet Plan | Nutritionist Studio{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="glass-card p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h2 class="fw-bold text-white mb-0"><i class="bi bi-pencil-square me-2 text-info"></i>Update Diet Plan</h2>
+        <a href="/nutritionist_diet_plans" class="btn btn-neo-outline btn-sm">Back to Plans</a>
+      </div>
+
+      <form action="/update_diet_plan/{{ diet_plan.id }}" method="POST">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label neo-label">Member *</label>
+            <select name="user" class="form-select neo-control" required>
+              {% for u in users %}
+                <option value="{{ u.id }}" {% if diet_plan.user_id == u.id %}selected{% endif %}>{{ u.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Plan Title *</label>
+            <input type="text" name="title" value="{{ diet_plan.title }}" class="form-control neo-control" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label neo-label">Diet Type *</label>
+            <select name="diet_type" class="form-select neo-control" required>
+              <option value="balanced" {% if diet_plan.diet_type == 'balanced' %}selected{% endif %}>Balanced</option>
+              <option value="low_carb" {% if diet_plan.diet_type == 'low_carb' %}selected{% endif %}>Low Carb</option>
+              <option value="low_fat" {% if diet_plan.diet_type == 'low_fat' %}selected{% endif %}>Low Fat</option>
+              <option value="high_protein" {% if diet_plan.diet_type == 'high_protein' %}selected{% endif %}>High Protein</option>
+              <option value="keto" {% if diet_plan.diet_type == 'keto' %}selected{% endif %}>Keto</option>
+              <option value="vegan" {% if diet_plan.diet_type == 'vegan' %}selected{% endif %}>Vegan</option>
+              <option value="mediterranean" {% if diet_plan.diet_type == 'mediterranean' %}selected{% endif %}>Mediterranean</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label neo-label">Goal *</label>
+            <select name="goal" class="form-select neo-control" required>
+              <option value="maintenance" {% if diet_plan.goal == 'maintenance' %}selected{% endif %}>Maintenance</option>
+              <option value="weight_loss" {% if diet_plan.goal == 'weight_loss' %}selected{% endif %}>Weight Loss</option>
+              <option value="weight_gain" {% if diet_plan.goal == 'weight_gain' %}selected{% endif %}>Weight Gain</option>
+              <option value="muscle_building" {% if diet_plan.goal == 'muscle_building' %}selected{% endif %}>Muscle Building</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label neo-label">Daily Calories (kcal)</label>
+            <input type="number" step="0.1" name="daily_calories" value="{{ diet_plan.daily_calories }}" class="form-control neo-control">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label neo-label">Description *</label>
+            <textarea name="description" rows="2" class="form-control neo-control" required>{{ diet_plan.description }}</textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label neo-label">Breakfast</label>
+            <textarea name="breakfast" rows="2" class="form-control neo-control">{{ diet_plan.breakfast }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Lunch</label>
+            <textarea name="lunch" rows="2" class="form-control neo-control">{{ diet_plan.lunch }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Dinner</label>
+            <textarea name="dinner" rows="2" class="form-control neo-control">{{ diet_plan.dinner }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Snacks</label>
+            <textarea name="snack" rows="2" class="form-control neo-control">{{ diet_plan.snack }}</textarea>
+          </div>
+
+          <div class="col-md-5">
+            <label class="form-label neo-label">Start Date</label>
+            <input type="date" name="start_date" value="{{ diet_plan.start_date|date:'Y-m-d' }}" class="form-control neo-control">
+          </div>
+          <div class="col-md-5">
+            <label class="form-label neo-label">End Date</label>
+            <input type="date" name="end_date" value="{{ diet_plan.end_date|date:'Y-m-d' }}" class="form-control neo-control">
+          </div>
+          <div class="col-md-2 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" id="isActive" name="is_active" {% if diet_plan.is_active %}checked{% endif %}>
+              <label class="form-check-label text-light small" for="isActive">Active</label>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label neo-label">Additional Notes</label>
+            <textarea name="content" rows="3" class="form-control neo-control">{{ diet_plan.content }}</textarea>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+          <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-save me-1"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
