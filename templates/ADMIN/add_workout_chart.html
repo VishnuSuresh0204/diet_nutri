@@ -1,0 +1,45 @@
+{% extends 'ADMIN/base.html' %}
+
+{% block title %}Add Workout Chart | Admin Console{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="glass-card p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="fw-bold text-white mb-1"><i class="bi bi-bar-chart-line me-2 text-info"></i>Add Workout Food Chart</h2>
+          <p class="small text-secondary mb-0">Create a structured pre/post-workout nutrition chart.</p>
+        </div>
+        <a href="/view_workout_charts_admin" class="btn btn-neo-outline btn-sm">View Charts</a>
+      </div>
+
+      <form action="/add_workout_chart" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label neo-label">Chart Title *</label>
+            <input type="text" name="title" class="form-control neo-control" placeholder="e.g. Hypertrophy Training Fuel Chart" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">Description *</label>
+            <textarea name="description" rows="2" class="form-control neo-control" placeholder="Short summary of target workout intensity" required></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">Chart Content / Schedule *</label>
+            <textarea name="content" rows="5" class="form-control neo-control" placeholder="Pre-workout, Intra-workout, Post-workout meal timing..." required></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">Chart Image (optional)</label>
+            <input type="file" name="image" accept="image/*" class="form-control neo-control">
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+          <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-check-lg me-1"></i> Save Chart</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
