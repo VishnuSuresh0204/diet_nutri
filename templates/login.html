@@ -1,0 +1,54 @@
+{% extends 'commen.html' %}
+
+{% block title %}Sign In | NutriPulse AI{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+      <div class="glass-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="neo-brand-icon mx-auto mb-3" style="width: 56px; height: 56px; font-size: 1.6rem;">
+            <i class="bi bi-shield-lock"></i>
+          </div>
+          <h2 class="fw-bold text-white mb-1">Portal Access</h2>
+          <p class="small text-secondary mb-0">Authenticate to enter your User, Nutritionist, or Admin workspace</p>
+        </div>
+
+        <form action="/login" method="POST">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="username" class="form-label neo-label">Username</label>
+            <div class="input-group">
+              <span class="input-group-text bg-dark border-secondary text-info"><i class="bi bi-person"></i></span>
+              <input type="text" id="username" name="username" class="form-control neo-control" placeholder="Enter your username" required>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="password" class="form-label neo-label">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-dark border-secondary text-info"><i class="bi bi-key"></i></span>
+              <input type="password" id="password" name="password" class="form-control neo-control" placeholder="Enter your password" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-neo-primary w-100 py-2 mb-3">
+            <i class="bi bi-box-arrow-in-right me-2"></i> Authenticate &amp; Enter
+          </button>
+        </form>
+
+        <hr class="border-secondary opacity-25 my-3">
+
+        <div class="text-center small text-secondary">
+          New to NutriPulse?
+          <div class="d-flex flex-wrap justify-content-center gap-2 mt-2">
+            <a href="/user_registration" class="btn btn-neo-outline btn-sm">User Registration</a>
+            <a href="/nutritionist_registration" class="btn btn-neo-outline btn-sm">Nutritionist Registration</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
