@@ -1,0 +1,81 @@
+{% extends 'ADMIN/base.html' %}
+
+{% block title %}Update Food | Admin Console{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="glass-card p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="fw-bold text-white mb-1"><i class="bi bi-pencil-square me-2 text-info"></i>Update Food: {{ food.name }}</h2>
+        </div>
+        <a href="/view_foods_admin" class="btn btn-neo-outline btn-sm">Back to Foods</a>
+      </div>
+
+      <form action="/update_food/{{ food.id }}" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label neo-label">Food Name *</label>
+            <input type="text" name="name" value="{{ food.name }}" class="form-control neo-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Category *</label>
+            <select name="category" class="form-select neo-control" required>
+              <option value="fruit" {% if food.category == 'fruit' %}selected{% endif %}>Fruits</option>
+              <option value="vegetable" {% if food.category == 'vegetable' %}selected{% endif %}>Vegetables</option>
+              <option value="grains" {% if food.category == 'grains' %}selected{% endif %}>Grains</option>
+              <option value="dairy" {% if food.category == 'dairy' %}selected{% endif %}>Dairy Products</option>
+              <option value="protein" {% if food.category == 'protein' %}selected{% endif %}>Protein Foods</option>
+              <option value="meat" {% if food.category == 'meat' %}selected{% endif %}>Meat</option>
+              <option value="seafood" {% if food.category == 'seafood' %}selected{% endif %}>Seafood</option>
+              <option value="nuts" {% if food.category == 'nuts' %}selected{% endif %}>Nuts and Seeds</option>
+              <option value="beverages" {% if food.category == 'beverages' %}selected{% endif %}>Beverages</option>
+              <option value="other" {% if food.category == 'other' %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+
+          <div class="col-6 col-md-4">
+            <label class="form-label neo-label">Calories (kcal)</label>
+            <input type="number" step="0.1" name="calories" value="{{ food.calories }}" class="form-control neo-control">
+          </div>
+          <div class="col-6 col-md-4">
+            <label class="form-label neo-label">Protein (g)</label>
+            <input type="number" step="0.1" name="protein" value="{{ food.protein }}" class="form-control neo-control">
+          </div>
+          <div class="col-6 col-md-4">
+            <label class="form-label neo-label">Carbs (g)</label>
+            <input type="number" step="0.1" name="carbohydrates" value="{{ food.carbohydrates }}" class="form-control neo-control">
+          </div>
+          <div class="col-6 col-md-4">
+            <label class="form-label neo-label">Fats (g)</label>
+            <input type="number" step="0.1" name="fats" value="{{ food.fats }}" class="form-control neo-control">
+          </div>
+          <div class="col-6 col-md-4">
+            <label class="form-label neo-label">Fiber (g)</label>
+            <input type="number" step="0.1" name="fiber" value="{{ food.fiber }}" class="form-control neo-control">
+          </div>
+          <div class="col-6 col-md-4">
+            <label class="form-label neo-label">Serving Size</label>
+            <input type="text" name="serving_size" value="{{ food.serving_size }}" class="form-control neo-control">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label neo-label">Replace Image (optional)</label>
+            <input type="file" name="image" accept="image/*" class="form-control neo-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">Description</label>
+            <textarea name="description" rows="3" class="form-control neo-control">{{ food.description }}</textarea>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+          <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-save me-1"></i> Update Food</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
