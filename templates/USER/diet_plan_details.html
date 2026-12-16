@@ -1,0 +1,67 @@
+{% extends 'USER/base.html' %}
+
+{% block title %}{{ diet_plan.title }} | Diet Plan Details{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      <span class="neo-badge neo-badge-reviewed">{{ diet_plan.get_diet_type_display }}</span>
+      <span class="neo-badge neo-badge-approved">{{ diet_plan.get_goal_display }}</span>
+      {% if diet_plan.is_active %}
+        <span class="neo-badge neo-badge-active">Active</span>
+      {% else %}
+        <span class="neo-badge neo-badge-inactive">Inactive</span>
+      {% endif %}
+    </div>
+    <h2 class="fw-bold text-white mb-1">{{ diet_plan.title }}</h2>
+    <p class="small text-secondary mb-0">
+      Prescribed by <strong class="text-info">{{ diet_plan.nutritionist.name }}</strong> &bull;
+      Target: <strong class="text-warning">{{ diet_plan.daily_calories }} kcal/day</strong>
+    </p>
+  </div>
+  <a href="/user_view_diet_plans" class="btn btn-neo-outline btn-sm"><i class="bi bi-arrow-left me-1"></i> All Diet Plans</a>
+</div>
+
+<div class="glass-card p-4 mb-4">
+  <h5 class="text-white fw-bold mb-2">Plan Overview</h5>
+  <p class="text-secondary mb-2">{{ diet_plan.description }}</p>
+  {% if diet_plan.start_date or diet_plan.end_date %}
+    <div class="small text-info">Schedule: {{ diet_plan.start_date|default:"-" }} &rarr; {{ diet_plan.end_date|default:"-" }}</div>
+  {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="glass-card p-4 h-100">
+      <h5 class="text-warning fw-bold mb-2"><i class="bi bi-sunrise me-2"></i>Breakfast</h5>
+      <p class="small text-light mb-0" style="white-space: pre-line;">{{ diet_plan.breakfast|default:"Not specified" }}</p>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="glass-card p-4 h-100">
+      <h5 class="text-success fw-bold mb-2"><i class="bi bi-sun me-2"></i>Lunch</h5>
+      <p class="small text-light mb-0" style="white-space: pre-line;">{{ diet_plan.lunch|default:"Not specified" }}</p>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="glass-card p-4 h-100">
+      <h5 class="text-info fw-bold mb-2"><i class="bi bi-moon-stars me-2"></i>Dinner</h5>
+      <p class="small text-light mb-0" style="white-space: pre-line;">{{ diet_plan.dinner|default:"Not specified" }}</p>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="glass-card p-4 h-100">
+      <h5 class="text-light fw-bold mb-2"><i class="bi bi-cup-hot me-2 text-warning"></i>Snacks</h5>
+      <p class="small text-light mb-0" style="white-space: pre-line;">{{ diet_plan.snack|default:"Not specified" }}</p>
+    </div>
+  </div>
+</div>
+
+{% if diet_plan.content %}
+<div class="glass-card p-4">
+  <h5 class="text-white fw-bold mb-2"><i class="bi bi-journal-text text-info me-2"></i>Additional Clinical Notes</h5>
+  <p class="small text-secondary mb-0" style="white-space: pre-line;">{{ diet_plan.content }}</p>
+</div>
+{% endif %}
+{% endblock %}
