@@ -1,0 +1,56 @@
+{% extends 'ADMIN/base.html' %}
+
+{% block title %}All Diet Plans | Admin Console{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h2 class="fw-bold text-white mb-1"><i class="bi bi-journal-medical me-2 text-info"></i>All Diet Plans</h2>
+    <p class="small text-secondary mb-0">Global overview of nutritionist-prescribed diet plans.</p>
+  </div>
+  <a href="/admin_home" class="btn btn-neo-outline btn-sm"><i class="bi bi-arrow-left me-1"></i> Dashboard</a>
+</div>
+
+<div class="neo-table-wrap">
+  <div class="table-responsive">
+    <table class="table neo-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Plan Title</th>
+          <th>Member</th>
+          <th>Nutritionist</th>
+          <th>Type &amp; Goal</th>
+          <th>Calories</th>
+          <th>Duration</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in diet_plans %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td class="fw-semibold text-white">{{ p.title }}</td>
+          <td>{{ p.user.name }}</td>
+          <td class="text-info">{{ p.nutritionist.name }}</td>
+          <td class="small">{{ p.get_diet_type_display }} &bull; {{ p.get_goal_display }}</td>
+          <td class="fw-bold text-warning">{{ p.daily_calories }} kcal</td>
+          <td class="small text-secondary">{{ p.start_date|default:"-" }} to {{ p.end_date|default:"-" }}</td>
+          <td>
+            {% if p.is_active %}
+              <span class="neo-badge neo-badge-active">Active</span>
+            {% else %}
+              <span class="neo-badge neo-badge-inactive">Inactive</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-secondary">No diet plans created yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
