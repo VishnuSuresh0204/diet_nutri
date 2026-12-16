@@ -1,0 +1,40 @@
+{% extends 'USER/base.html' %}
+
+{% block title %}My Feedback | User Portal{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h2 class="fw-bold text-white mb-1"><i class="bi bi-chat-dots me-2 text-success"></i>My Feedback</h2>
+    <p class="small text-secondary mb-0">Track your submitted reviews and nutritionist replies.</p>
+  </div>
+  <a href="/add_feedback" class="btn btn-neo-primary btn-sm"><i class="bi bi-plus-circle me-1"></i> New Feedback</a>
+</div>
+
+<div class="row g-3">
+  {% for fb in feedbacks %}
+  <div class="col-md-6">
+    <div class="glass-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <h5 class="text-white fw-bold mb-0">{{ fb.subject }}</h5>
+          <div class="small text-secondary">{{ fb.nutritionist.name|default:"General" }} &bull; {{ fb.created_at|date:"M d, Y" }}</div>
+        </div>
+        <span class="neo-badge neo-badge-pending"><i class="bi bi-star-fill"></i> {{ fb.rating }}/5</span>
+      </div>
+      <p class="small text-light mb-3">{{ fb.message }}</p>
+      {% if fb.reply %}
+        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-success border-opacity-25 small">
+          <strong class="text-success d-block mb-1"><i class="bi bi-reply me-1"></i>Reply</strong>
+          <span class="text-secondary">{{ fb.reply }}</span>
+        </div>
+      {% else %}
+        <span class="small text-secondary fst-italic">No reply yet</span>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="glass-card p-5 text-center text-secondary">You have not submitted any feedback yet.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}
