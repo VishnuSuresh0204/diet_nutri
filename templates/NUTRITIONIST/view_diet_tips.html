@@ -1,0 +1,33 @@
+{% extends 'NUTRITIONIST/base.html' %}
+
+{% block title %}Diet Tips | Nutritionist Studio{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar">
+  <h2 class="fw-bold text-white mb-1"><i class="bi bi-lightbulb me-2 text-warning"></i>Diet Tips Library</h2>
+  <p class="small text-secondary mb-0">Curated wellness and lifestyle recommendations.</p>
+</div>
+
+<div class="row g-4">
+  {% for t in tips %}
+  <div class="col-md-6 col-lg-4">
+    <div class="glass-card glass-card-hover p-4 h-100">
+      {% if t.image %}
+        <img src="{{ t.image.url }}" alt="{{ t.title }}" class="w-100 rounded-3 object-fit-cover mb-3" style="height: 150px;">
+      {% endif %}
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="neo-badge neo-badge-reviewed">{{ t.get_category_display }}</span>
+        <span class="neo-badge neo-badge-approved">{{ t.get_importance_display }}</span>
+      </div>
+      <h5 class="text-white fw-bold">{{ t.title }}</h5>
+      <p class="small text-secondary">{{ t.description }}</p>
+      {% if t.how_to_implement %}
+        <p class="small text-info mb-0">{{ t.how_to_implement }}</p>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="glass-card p-5 text-center text-secondary">No diet tips available.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}
