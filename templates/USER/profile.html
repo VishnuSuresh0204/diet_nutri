@@ -1,0 +1,82 @@
+{% extends 'USER/base.html' %}
+
+{% block title %}My Profile | User Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="glass-card p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <span class="neo-badge neo-badge-approved mb-2">Biometric Profile</span>
+          <h2 class="fw-bold text-white mb-0">{{ user.name }}</h2>
+        </div>
+        <a href="/user_home" class="btn btn-neo-outline btn-sm">Back to Dashboard</a>
+      </div>
+
+      <form action="/user_profile" method="POST">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label neo-label">Full Name *</label>
+            <input type="text" name="name" value="{{ user.name }}" class="form-control neo-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Email *</label>
+            <input type="email" name="email" value="{{ user.email }}" class="form-control neo-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Phone *</label>
+            <input type="text" name="phone" value="{{ user.phone }}" class="form-control neo-control" required>
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label neo-label">Age</label>
+            <input type="number" name="age" value="{{ user.age|default_if_none:'' }}" class="form-control neo-control">
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label neo-label">Gender</label>
+            <select name="gender" class="form-select neo-control">
+              <option value="">Select</option>
+              <option value="Male" {% if user.gender == 'Male' %}selected{% endif %}>Male</option>
+              <option value="Female" {% if user.gender == 'Female' %}selected{% endif %}>Female</option>
+              <option value="Other" {% if user.gender == 'Other' %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label neo-label">Height (cm)</label>
+            <input type="number" step="0.1" name="height" value="{{ user.height|default_if_none:'' }}" class="form-control neo-control">
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label neo-label">Weight (kg)</label>
+            <input type="number" step="0.1" name="weight" value="{{ user.weight|default_if_none:'' }}" class="form-control neo-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Activity Level</label>
+            <input type="text" name="activity_level" value="{{ user.activity_level }}" class="form-control neo-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Food Preference</label>
+            <input type="text" name="food_preference" value="{{ user.food_preference }}" class="form-control neo-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Health Goal</label>
+            <input type="text" name="health_goal" value="{{ user.health_goal }}" class="form-control neo-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Allergies</label>
+            <input type="text" name="allergies" value="{{ user.allergies }}" class="form-control neo-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">Address</label>
+            <textarea name="address" rows="2" class="form-control neo-control">{{ user.address }}</textarea>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+          <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-save me-1"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
