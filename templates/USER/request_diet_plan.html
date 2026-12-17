@@ -1,0 +1,40 @@
+{% extends 'USER/base.html' %}
+
+{% block title %}Request Diet Plan | User Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="glass-card p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <span class="neo-badge neo-badge-reviewed mb-2">Personal Diet Request</span>
+          <h2 class="fw-bold text-white mb-0">Request {{ nutritionist.name }}</h2>
+          <p class="small text-secondary mb-0">{{ nutritionist.qualification }} &bull; {{ nutritionist.specialization }}</p>
+        </div>
+        <a href="/user_view_nutritionists" class="btn btn-neo-outline btn-sm">Back</a>
+      </div>
+
+      {% if existing_active %}
+        <div class="p-4 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 text-center">
+          <span class="neo-badge neo-badge-{{ existing_active.status }} mb-2">{{ existing_active.get_status_display }}</span>
+          <p class="small text-light mb-3">You already have an active ({{ existing_active.status }}) request with {{ nutritionist.name }}.</p>
+          <a href="/user_view_requests" class="btn btn-neo-primary btn-sm">View My Requests</a>
+        </div>
+      {% else %}
+        <form action="/request_diet_plan/{{ nutritionist.id }}" method="POST">
+          {% csrf_token %}
+          <div class="mb-4">
+            <label class="form-label neo-label">Your Goals, Lifestyle &amp; Notes (optional)</label>
+            <textarea name="message" rows="4" class="form-control neo-control" placeholder="Share your target weight, workout schedule, or specific dietary preferences..."></textarea>
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/user_view_nutritionists" class="btn btn-neo-outline">Cancel</a>
+            <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-send me-1"></i> Send Request</button>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
