@@ -1,0 +1,100 @@
+{% extends 'NUTRITIONIST/base.html' %}
+
+{% block title %}{{ target_user.name }} | Member Full Details{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <span class="neo-badge neo-badge-reviewed mb-2">Member Clinical Profile</span>
+    <h2 class="fw-bold text-white mb-1">{{ target_user.name }}</h2>
+    <p class="small text-secondary mb-0">{{ target_user.email }} &bull; {{ target_user.phone }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if accepted_request %}
+      <a href="/suggest_diet_plan/{{ accepted_request.id }}" class="btn btn-neo-primary btn-sm">
+        <i class="bi bi-journal-plus me-1"></i> Suggest New Diet Plan
+      </a>
+    {% endif %}
+    <a href="/nutritionist_view_requests" class="btn btn-neo-outline btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Requests</a>
+  </div>
+</div>
+
+<!-- Full Biometric & Lifestyle Details -->
+<div class="glass-card p-4 mb-4">
+  <h5 class="text-white fw-bold mb-3"><i class="bi bi-person-vcard text-info me-2"></i>Full Member Details</h5>
+  <div class="row g-3 small">
+    <div class="col-6 col-md-3"><span class="text-secondary d-block">Age / Gender</span><strong class="text-white">{{ target_user.age|default:"-" }} yrs / {{ target_user.gender|default:"-" }}</strong></div>
+    <div class="col-6 col-md-3"><span class="text-secondary d-block">Height / Weight</span><strong class="text-white">{{ target_user.height|default:"-" }} cm / {{ target_user.weight|default:"-" }} kg</strong></div>
+    <div class="col-6 col-md-3"><span class="text-secondary d-block">Activity Level</span><strong class="text-info">{{ target_user.activity_level|default:"-" }}</strong></div>
+    <div class="col-6 col-md-3"><span class="text-secondary d-block">Health Goal</span><strong class="text-success">{{ target_user.health_goal|default:"-" }}</strong></div>
+    <div class="col-md-4"><span class="text-secondary d-block">Food Preference</span><strong class="text-white">{{ target_user.food_preference|default:"-" }}</strong></div>
+    <div class="col-md-4"><span class="text-secondary d-block">Allergies</span><strong class="text-warning">{{ target_user.allergies|default:"None reported" }}</strong></div>
+    <div class="col-md-4"><span class="text-secondary d-block">Address</span><strong class="text-white">{{ target_user.address|default:"-" }}</strong></div>
+  </div>
+</div>
+
+<!-- Assigned Diet Plans (with Edit button) -->
+<div class="glass-card p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="text-white fw-bold mb-0"><i class="bi bi-journal-medical text-info me-2"></i>Personalized Diet Plans</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table neo-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Type &amp; Goal</th>
+          <th>Calories</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in diet_plans %}
+        <tr>
+          <td class="fw-semibold text-white">{{ p.title }}</td>
+          <td class="small">{{ p.get_diet_type_display }} &bull; {{ p.get_goal_display }}</td>
+          <td class="text-warning fw-bold">{{ p.daily_calories }} kcal</td>
+          <td>
+            {% if p.is_active %}<span class="neo-badge neo-badge-active">Active</span>
+            {% else %}<span class="neo-badge neo-badge-inactive">Inactive</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <a href="/update_diet_plan/{{ p.id }}" class="btn btn-neo-outline btn-sm"><i class="bi bi-pencil me-1"></i>Edit Plan</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-3 text-secondary">No diet plans suggested for this user yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Uploaded User Progress -->
+<div class="glass-card p-4">
+  <h5 class="text-white fw-bold mb-3"><i class="bi bi-graph-up-arrow text-success me-2"></i>Uploaded Member Progress</h5>
+  <div class="row g-3">
+    {% for log in progress_logs %}
+    <div class="col-md-6">
+      <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+        {% if log.progress_image %}
+          <img src="{{ log.progress_image.url }}" alt="Progress" class="w-100 rounded-3 object-fit-cover mb-2" style="height: 150px;">
+        {% endif %}
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="neo-badge neo-badge-reviewed">{{ log.recorded_date|date:"M d, Y" }}</span>
+          <span class="neo-badge {% if log.adherence_level == 'high' %}neo-badge-approved{% elif log.adherence_level == 'medium' %}neo-badge-pending{% else %}neo-badge-rejected{% endif %}">
+            {{ log.get_adherence_level_display }}
+          </span>
+        </div>
+        <div class="fs-5 fw-bold text-white">{{ log.current_weight }} kg {% if log.calories_consumed %}<span class="small text-warning ms-2">{{ log.calories_consumed }} kcal</span>{% endif %}</div>
+        {% if log.workout_done %}<div class="small text-success"><i class="bi bi-lightning me-1"></i>{{ log.workout_done }}</div>{% endif %}
+        {% if log.notes %}<p class="small text-secondary mb-0 mt-1">{{ log.notes }}</p>{% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-3 text-secondary">This member has not uploaded any progress logs yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
