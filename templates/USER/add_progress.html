@@ -1,0 +1,68 @@
+{% extends 'USER/base.html' %}
+
+{% block title %}Upload Progress | User Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="glass-card p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="fw-bold text-white mb-1"><i class="bi bi-cloud-upload me-2 text-info"></i>Upload Progress</h2>
+          <p class="small text-secondary mb-0">Log your weight, calorie intake, and workouts so your nutritionist can refine your diet plan.</p>
+        </div>
+        <a href="/user_view_progress" class="btn btn-neo-outline btn-sm">Progress History</a>
+      </div>
+
+      <form action="/add_progress" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label neo-label">Related Diet Plan (optional)</label>
+            <select name="diet_plan" class="form-select neo-control">
+              <option value="">General Progress</option>
+              {% for p in diet_plans %}
+                <option value="{{ p.id }}">{{ p.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label neo-label">Current Weight (kg) *</label>
+            <input type="number" step="0.1" name="current_weight" class="form-control neo-control" placeholder="e.g. 69.5" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label neo-label">Calories Consumed (kcal)</label>
+            <input type="number" step="1" name="calories_consumed" class="form-control neo-control" placeholder="e.g. 1950">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label neo-label">Adherence Level</label>
+            <select name="adherence_level" class="form-select neo-control">
+              <option value="high">High (Followed Strictly)</option>
+              <option value="medium">Moderate (Mostly Followed)</option>
+              <option value="low">Low (Needs Adjustment)</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label neo-label">Workout Done</label>
+            <input type="text" name="workout_done" class="form-control neo-control" placeholder="e.g. 45m Strength + 20m Walk">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label neo-label">Progress Photo (optional)</label>
+            <input type="file" name="progress_image" accept="image/*" class="form-control neo-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label neo-label">Notes for Nutritionist</label>
+            <textarea name="notes" rows="3" class="form-control neo-control" placeholder="Energy levels, hunger, digestion, or challenges..."></textarea>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+          <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-check-circle me-1"></i> Save Progress</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
