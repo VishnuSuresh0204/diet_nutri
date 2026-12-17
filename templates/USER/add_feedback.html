@@ -4,52 +4,75 @@
 
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-lg-7">
+  <div class="col-lg-8">
     <div class="glass-card p-4 p-md-5">
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
           <h2 class="fw-bold text-white mb-1"><i class="bi bi-chat-heart me-2 text-success"></i>Submit Feedback</h2>
-          <p class="small text-secondary mb-0">Rate your nutritionist and share your experience.</p>
+          <p class="small text-secondary mb-0">Available only after your diet plan request is accepted (one feedback per nutritionist; editable anytime).</p>
         </div>
         <a href="/user_view_feedback" class="btn btn-neo-outline btn-sm">My Feedback</a>
       </div>
 
-      <form action="/add_feedback" method="POST">
-        {% csrf_token %}
-        <div class="row g-3">
-          <div class="col-md-8">
-            <label class="form-label neo-label">Nutritionist (optional)</label>
-            <select name="nutritionist" class="form-select neo-control">
-              <option value="">General Platform Feedback</option>
-              {% for n in nutritionists %}
-                <option value="{{ n.id }}">{{ n.name }} ({{ n.specialization }})</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="col-md-4">
-            <label class="form-label neo-label">Rating (1 - 5) *</label>
-            <select name="rating" class="form-select neo-control" required>
-              <option value="5">5 - Excellent</option>
-              <option value="4">4 - Good</option>
-              <option value="3">3 - Average</option>
-              <option value="2">2 - Fair</option>
-              <option value="1">1 - Poor</option>
-            </select>
-          </div>
-          <div class="col-12">
-            <label class="form-label neo-label">Subject *</label>
-            <input type="text" name="subject" class="form-control neo-control" placeholder="Brief summary" required>
-          </div>
-          <div class="col-12">
-            <label class="form-label neo-label">Message *</label>
-            <textarea name="message" rows="4" class="form-control neo-control" placeholder="Share your detailed feedback..." required></textarea>
-          </div>
+      {% if not has_accepted %}
+        <div class="p-4 rounded-4 bg-dark bg-opacity-50 border border-warning border-opacity-25 text-center">
+          <i class="bi bi-lock text-warning fs-2 d-block mb-2"></i>
+          <h5 class="text-white fw-bold">Feedback Locked</h5>
+          <p class="small text-secondary mb-3">You can submit feedback only after a nutritionist accepts your personal diet plan request.</p>
+          <a href="/user_view_nutritionists" class="btn btn-neo-primary btn-sm">Browse Nutritionists &amp; Send Request</a>
         </div>
+      {% elif not has_ended_plan %}
+        <div class="p-4 rounded-4 bg-dark bg-opacity-50 border border-warning border-opacity-25 text-center">
+          <i class="bi bi-calendar-x text-warning fs-2 d-block mb-2"></i>
+          <h5 class="text-white fw-bold">Feedback Locked Until Diet Plan Ends</h5>
+          <p class="small text-secondary mb-3">You can submit feedback only after your assigned diet plan end date has passed.</p>
+          <a href="/user_view_diet_plans" class="btn btn-neo-primary btn-sm">View My Diet Plans</a>
+        </div>
+      {% elif not nutritionists %}
+        <div class="p-4 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 text-center">
+          <i class="bi bi-check2-circle text-info fs-2 d-block mb-2"></i>
+          <h5 class="text-white fw-bold">Feedback Already Submitted</h5>
+          <p class="small text-secondary mb-3">You have already submitted your one-time feedback for your accepted nutritionist(s). You can edit it below.</p>
+          <a href="/user_view_feedback" class="btn btn-neo-primary btn-sm">View &amp; Edit My Feedback</a>
+        </div>
+      {% else %}
+        <form action="/add_feedback" method="POST">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label neo-label">Accepted Nutritionist *</label>
+              <select name="nutritionist" class="form-select neo-control" required>
+                <option value="">Select Nutritionist</option>
+                {% for n in nutritionists %}
+                  <option value="{{ n.id }}">{{ n.name }} ({{ n.specialization }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label neo-label">Rating (1 - 5) *</label>
+              <select name="rating" class="form-select neo-control" required>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Good</option>
+                <option value="3">3 - Average</option>
+                <option value="2">2 - Fair</option>
+                <option value="1">1 - Poor</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label neo-label">Subject *</label>
+              <input type="text" name="subject" class="form-control neo-control" placeholder="Brief summary of your experience" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label neo-label">Message *</label>
+              <textarea name="message" rows="4" class="form-control neo-control" placeholder="Share your experience with the diet plan and guidance..." required></textarea>
+            </div>
+          </div>
 
-        <div class="mt-4 d-flex justify-content-end">
-          <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-send me-1"></i> Submit Feedback</button>
-        </div>
-      </form>
+          <div class="mt-4 d-flex justify-content-end">
+            <button type="submit" class="btn btn-neo-primary px-4"><i class="bi bi-send me-1"></i> Submit Feedback</button>
+          </div>
+        </form>
+      {% endif %}
     </div>
   </div>
 </div>
