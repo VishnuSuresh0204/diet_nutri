@@ -39,6 +39,10 @@ urlpatterns = [
     path('reject_nutritionist/<int:nutritionist_id>', views.reject_nutritionist, name='reject_nutritionist'),
     path('delete_user/<int:user_id>', views.delete_user, name='delete_user'),
     path('delete_nutritionist/<int:nutritionist_id>', views.delete_nutritionist, name='delete_nutritionist'),
+    path('block_user/<int:user_id>', views.block_user, name='block_user'),
+    path('unblock_user/<int:user_id>', views.unblock_user, name='unblock_user'),
+    path('block_nutritionist/<int:nutritionist_id>', views.block_nutritionist, name='block_nutritionist'),
+    path('unblock_nutritionist/<int:nutritionist_id>', views.unblock_nutritionist, name='unblock_nutritionist'),
 
     # Foods
     path('add_food', views.add_food, name='add_food'),
@@ -76,10 +80,25 @@ urlpatterns = [
 
     # Feedback
     path('add_feedback', views.add_feedback, name='add_feedback'),
+    path('edit_feedback/<int:feedback_id>', views.edit_feedback, name='edit_feedback'),
     path('user_view_feedback', views.user_view_feedback, name='user_view_feedback'),
     path('nutritionist_view_feedback', views.nutritionist_view_feedback, name='nutritionist_view_feedback'),
     path('reply_feedback/<int:feedback_id>', views.reply_feedback, name='reply_feedback'),
     path('admin_view_feedback', views.admin_view_feedback, name='admin_view_feedback'),
+
+    # Nutritionist Selection & Personal Diet Plan Requests
+    path('user_view_nutritionists', views.user_view_nutritionists, name='user_view_nutritionists'),
+    path('request_diet_plan/<int:nutritionist_id>', views.request_diet_plan, name='request_diet_plan'),
+    path('user_view_requests', views.user_view_requests, name='user_view_requests'),
+    path('nutritionist_view_requests', views.nutritionist_view_requests, name='nutritionist_view_requests'),
+    path('accept_request/<int:request_id>', views.accept_request, name='accept_request'),
+    path('reject_request/<int:request_id>', views.reject_request, name='reject_request'),
+    path('nutritionist_view_user_details/<int:user_id>', views.nutritionist_view_user_details, name='nutritionist_view_user_details'),
+    path('suggest_diet_plan/<int:request_id>', views.suggest_diet_plan, name='suggest_diet_plan'),
+
+    # User Progress
+    path('add_progress', views.add_progress, name='add_progress'),
+    path('user_view_progress', views.user_view_progress, name='user_view_progress'),
 
     # Reports
     path('add_report', views.add_report, name='add_report'),
