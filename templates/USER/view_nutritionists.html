@@ -1,0 +1,59 @@
+{% extends 'USER/base.html' %}
+
+{% block title %}Find Nutritionists | User Portal{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h2 class="fw-bold text-white mb-1"><i class="bi bi-person-badge me-2 text-info"></i>Certified Nutritionists</h2>
+    <p class="small text-secondary mb-0">Select a specialist and send a request for a personalized diet plan.</p>
+  </div>
+  <a href="/user_view_requests" class="btn btn-neo-outline btn-sm"><i class="bi bi-send-check me-1"></i> My Requests</a>
+</div>
+
+<div class="row g-4">
+  {% for item in nutri_items %}
+  <div class="col-md-6 col-lg-4">
+    <div class="glass-card glass-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          {% if item.nutritionist.profile_image %}
+            <img src="{{ item.nutritionist.profile_image.url }}" alt="{{ item.nutritionist.name }}" class="rounded-circle object-fit-cover border border-info" style="width: 56px; height: 56px;">
+          {% else %}
+            <div class="rounded-circle bg-info bg-opacity-10 text-info d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+              <i class="bi bi-award fs-4"></i>
+            </div>
+          {% endif %}
+          <div>
+            <h5 class="text-white fw-bold mb-0">{{ item.nutritionist.name }}</h5>
+            <div class="small text-info">{{ item.nutritionist.specialization }}</div>
+          </div>
+        </div>
+
+        <div class="small text-secondary mb-2">
+          <div><i class="bi bi-mortarboard me-1 text-success"></i> {{ item.nutritionist.qualification }}</div>
+          <div><i class="bi bi-briefcase me-1 text-warning"></i> {{ item.nutritionist.experience }} years experience</div>
+          <div><i class="bi bi-envelope me-1 text-info"></i> {{ item.nutritionist.email }}</div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+        {% if item.request %}
+          <span class="neo-badge neo-badge-{{ item.request.status }}">{{ item.request.get_status_display }}</span>
+          {% if item.request.status == 'rejected' %}
+            <a href="/request_diet_plan/{{ item.nutritionist.id }}" class="btn btn-neo-primary btn-sm">Request Again</a>
+          {% else %}
+            <a href="/user_view_requests" class="btn btn-neo-outline btn-sm">View Status</a>
+          {% endif %}
+        {% else %}
+          <span class="small text-success">Available</span>
+          <a href="/request_diet_plan/{{ item.nutritionist.id }}" class="btn btn-neo-primary btn-sm">Request Plan</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="glass-card p-5 text-center text-secondary">No approved nutritionists available right now.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}
