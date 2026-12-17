@@ -76,12 +76,12 @@
           </div>
 
           <div class="col-md-5">
-            <label class="form-label neo-label">Start Date</label>
-            <input type="date" name="start_date" value="{{ diet_plan.start_date|date:'Y-m-d' }}" class="form-control neo-control">
+            <label class="form-label neo-label">Start Date *</label>
+            <input type="date" id="start_date" name="start_date" value="{{ diet_plan.start_date|date:'Y-m-d' }}" class="form-control neo-control" required>
           </div>
           <div class="col-md-5">
-            <label class="form-label neo-label">End Date</label>
-            <input type="date" name="end_date" value="{{ diet_plan.end_date|date:'Y-m-d' }}" class="form-control neo-control">
+            <label class="form-label neo-label">End Date *</label>
+            <input type="date" id="end_date" name="end_date" value="{{ diet_plan.end_date|date:'Y-m-d' }}" min="{{ diet_plan.start_date|date:'Y-m-d' }}" class="form-control neo-control" required>
           </div>
           <div class="col-md-2 d-flex align-items-end">
             <div class="form-check form-switch mb-2">
