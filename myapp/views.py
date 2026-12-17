@@ -5,7 +5,32 @@ from django.contrib.auth import authenticate, login as auth_login, logout as aut
 from django.db import transaction
 from django.utils import timezone
 
+from datetime import date
 from .models import *
+
+
+def _validate_plan_dates(start_raw, end_raw, require_dates=True, allow_past_start=False):
+    """Parse and validate diet plan start/end dates."""
+    if require_dates and (not start_raw or not end_raw):
+        return None, None, 'Start date and end date are required.'
+
+    try:
+        start_dt = date.fromisoformat(start_raw) if start_raw else None
+        end_dt = date.fromisoformat(end_raw) if end_raw else None
+    except ValueError:
+        return None, None, 'Invalid date format. Use YYYY-MM-DD.'
+
+    today = timezone.localdate()
+    if start_dt and not allow_past_start and start_dt < today:
+        return None, None, 'Start date cannot be in the past.'
+
+    if end_dt and not start_dt:
+        return None, None, 'Start date is required when end date is provided.'
+
+    if start_dt and end_dt and end_dt < start_dt:
+        return None, None, 'End date cannot be earlier than start date.'
+
+    return start_dt, end_dt, None
 
 # ==========================================
 # 1. HOME
@@ -620,7 +645,6 @@ def approve_nutritionist(request, nutritionist_id):
     return redirect('/view_nutritionists')
 
 
-
 # ==========================================
 # 14. REJECT NUTRITIONIST - ADMIN
 # ==========================================
@@ -649,7 +673,6 @@ def reject_nutritionist(request, nutritionist_id):
         )
 
     return redirect('/view_nutritionists')
-
 
 
 # ==========================================
@@ -706,6 +729,90 @@ def delete_nutritionist(request, nutritionist_id):
             request,
             'Nutritionist deleted successfully.'
         )
+
+    return redirect('/view_nutritionists')
+
+
+# ==========================================
+# 16B. BLOCK / UNBLOCK USER & NUTRITIONIST - ADMIN
+# ==========================================
+
+def block_user(request, user_id):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'Admin':
+        return redirect('/login')
+
+    user = get_object_or_404(UserRegistration, id=user_id)
+
+    if request.method == 'POST':
+        user.login.is_active = False
+        user.login.save(update_fields=['is_active'])
+        messages.warning(request, f'User {user.name} has been blocked.')
+
+    return redirect('/view_users')
+
+
+def unblock_user(request, user_id):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'Admin':
+        return redirect('/login')
+
+    user = get_object_or_404(UserRegistration, id=user_id)
+
+    if request.method == 'POST':
+        user.login.is_active = True
+        user.login.save(update_fields=['is_active'])
+        messages.success(request, f'User {user.name} has been unblocked.')
+
+    return redirect('/view_users')
+
+
+def block_nutritionist(request, nutritionist_id):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'Admin':
+        return redirect('/login')
+
+    nutritionist = get_object_or_404(
+        NutritionistRegistration,
+        id=nutritionist_id,
+        status='approved'
+    )
+
+    if request.method == 'POST':
+        nutritionist.login.is_active = False
+        nutritionist.login.save(update_fields=['is_active'])
+        messages.warning(request, f'Nutritionist {nutritionist.name} has been blocked.')
+
+    return redirect('/view_nutritionists')
+
+
+def unblock_nutritionist(request, nutritionist_id):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'Admin':
+        return redirect('/login')
+
+    nutritionist = get_object_or_404(
+        NutritionistRegistration,
+        id=nutritionist_id,
+        status='approved'
+    )
+
+    if request.method == 'POST':
+        nutritionist.login.is_active = True
+        nutritionist.login.save(update_fields=['is_active'])
+        messages.success(request, f'Nutritionist {nutritionist.name} has been unblocked.')
 
     return redirect('/view_nutritionists')
 
@@ -1281,11 +1388,18 @@ def add_diet_plan(request):
 
         content = request.POST.get('content')
 
-        start_date = request.POST.get('start_date') or None
-        end_date = request.POST.get('end_date') or None
+        start_raw = request.POST.get('start_date') or None
+        end_raw = request.POST.get('end_date') or None
 
         if not all([user_id, title, description, diet_type, goal]):
             messages.error(request, 'Please fill all required fields.')
+            return redirect('/add_diet_plan')
+
+        start_date, end_date, date_err = _validate_plan_dates(
+            start_raw, end_raw, require_dates=True, allow_past_start=False
+        )
+        if date_err:
+            messages.error(request, date_err)
             return redirect('/add_diet_plan')
 
         user = get_object_or_404(
@@ -1390,14 +1504,24 @@ def update_diet_plan(request, plan_id):
         diet_plan.goal = request.POST.get('goal')
         diet_plan.daily_calories = request.POST.get('daily_calories') or 0
 
-        diet_plan.breakfast = request.POST.get('breakfast')
-        diet_plan.lunch = request.POST.get('lunch')
-        diet_plan.dinner = request.POST.get('dinner')
-        diet_plan.snack = request.POST.get('snack')
-        diet_plan.content = request.POST.get('content')
+        diet_plan.breakfast = request.POST.get('breakfast', '')
+        diet_plan.lunch = request.POST.get('lunch', '')
+        diet_plan.dinner = request.POST.get('dinner', '')
+        diet_plan.snack = request.POST.get('snack', '')
+        diet_plan.content = request.POST.get('content', '')
 
-        diet_plan.start_date = request.POST.get('start_date') or None
-        diet_plan.end_date = request.POST.get('end_date') or None
+        start_date, end_date, date_err = _validate_plan_dates(
+            request.POST.get('start_date') or None,
+            request.POST.get('end_date') or None,
+            require_dates=True,
+            allow_past_start=True
+        )
+        if date_err:
+            messages.error(request, date_err)
+            return redirect(f'/update_diet_plan/{diet_plan.id}')
+
+        diet_plan.start_date = start_date
+        diet_plan.end_date = end_date
 
         diet_plan.is_active = request.POST.get('is_active') == 'on'
 
@@ -1532,7 +1656,7 @@ def admin_view_diet_plans(request):
 
 
 # ==========================================
-# 40. ADD FEEDBACK - USER
+# 40. ADD FEEDBACK - USER (ONLY AFTER REQUEST ACCEPTED, ONE TIME ONLY)
 # ==========================================
 
 def add_feedback(request):
@@ -1548,21 +1672,88 @@ def add_feedback(request):
         login_id=request.session['userid']
     )
 
-    nutritionists = NutritionistRegistration.objects.filter(
+    today = timezone.localdate()
+
+    accepted_ids = DietPlanRequest.objects.filter(
+        user=user,
+        status='accepted'
+    ).values_list('nutritionist_id', flat=True).distinct()
+
+    accepted_nutritionists = NutritionistRegistration.objects.filter(
+        id__in=accepted_ids,
         status='approved'
     )
+
+    ended_nutri_ids = DietPlan.objects.filter(
+        user=user,
+        nutritionist_id__in=accepted_ids,
+        end_date__isnull=False,
+        end_date__lt=today
+    ).values_list('nutritionist_id', flat=True).distinct()
+
+    ended_nutritionists = NutritionistRegistration.objects.filter(
+        id__in=ended_nutri_ids,
+        status='approved'
+    )
+
+    given_ids = set(
+        Feedback.objects.filter(
+            user=user,
+            nutritionist__isnull=False
+        ).values_list('nutritionist_id', flat=True)
+    )
+
+    eligible_nutritionists = ended_nutritionists.exclude(id__in=given_ids)
+    existing_feedbacks = Feedback.objects.filter(user=user).select_related('nutritionist')
 
     if request.method == 'POST':
 
         nutritionist_id = request.POST.get('nutritionist')
-        nutritionist = None
 
-        if nutritionist_id:
-            nutritionist = get_object_or_404(
-                NutritionistRegistration,
-                id=nutritionist_id,
-                status='approved'
+        if not nutritionist_id:
+            messages.error(request, 'Please select an accepted nutritionist.')
+            return redirect('/add_feedback')
+
+        nutritionist = get_object_or_404(
+            NutritionistRegistration,
+            id=nutritionist_id,
+            status='approved'
+        )
+
+        if not DietPlanRequest.objects.filter(
+            user=user,
+            nutritionist=nutritionist,
+            status='accepted'
+        ).exists():
+            messages.error(
+                request,
+                'You can submit feedback only after your diet plan request is accepted.'
             )
+            return redirect('/add_feedback')
+
+        if not DietPlan.objects.filter(
+            user=user,
+            nutritionist=nutritionist,
+            end_date__isnull=False,
+            end_date__lt=today
+        ).exists():
+            messages.error(
+                request,
+                'You can submit feedback only after your diet plan end date has passed.'
+            )
+            return redirect('/add_feedback')
+
+        existing = Feedback.objects.filter(
+            user=user,
+            nutritionist=nutritionist
+        ).first()
+
+        if existing:
+            messages.warning(
+                request,
+                'You can submit feedback only once per nutritionist. You may edit your existing feedback.'
+            )
+            return redirect(f'/edit_feedback/{existing.id}')
 
         try:
             rating = int(request.POST.get('rating') or 5)
@@ -1588,7 +1779,58 @@ def add_feedback(request):
     return render(
         request,
         'USER/add_feedback.html',
-        {'nutritionists': nutritionists}
+        {
+            'nutritionists': eligible_nutritionists,
+            'has_accepted': accepted_nutritionists.exists(),
+            'has_ended_plan': ended_nutritionists.exists(),
+            'existing_feedbacks': existing_feedbacks,
+        }
+    )
+
+
+def edit_feedback(request, feedback_id):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'User':
+        return redirect('/login')
+
+    user = get_object_or_404(
+        UserRegistration,
+        login_id=request.session['userid']
+    )
+
+    feedback = get_object_or_404(
+        Feedback,
+        id=feedback_id,
+        user=user
+    )
+
+    if request.method == 'POST':
+
+        try:
+            rating = int(request.POST.get('rating') or 5)
+
+            if rating < 1 or rating > 5:
+                raise ValueError
+
+        except (ValueError, TypeError):
+            messages.error(request, 'Rating must be between 1 and 5.')
+            return redirect(f'/edit_feedback/{feedback.id}')
+
+        feedback.subject = request.POST.get('subject')
+        feedback.message = request.POST.get('message')
+        feedback.rating = rating
+        feedback.save(update_fields=['subject', 'message', 'rating', 'updated_at'])
+
+        messages.success(request, 'Feedback updated successfully.')
+        return redirect('/user_view_feedback')
+
+    return render(
+        request,
+        'USER/edit_feedback.html',
+        {'feedback': feedback}
     )
 
 
@@ -1893,3 +2135,430 @@ def delete_report(request, report_id):
         messages.success(request, 'Report deleted successfully.')
 
     return redirect('/admin_view_reports')
+
+
+# ==========================================
+# 51. BROWSE NUTRITIONISTS & REQUEST DIET PLAN - USER
+# ==========================================
+
+def user_view_nutritionists(request):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'User':
+        return redirect('/login')
+
+    user = get_object_or_404(
+        UserRegistration,
+        login_id=request.session['userid']
+    )
+
+    nutritionists = NutritionistRegistration.objects.filter(
+        status='approved',
+        login__is_active=True
+    ).order_by('-experience', 'name')
+
+    user_requests = DietPlanRequest.objects.filter(
+        user=user
+    ).order_by('-created_at')
+
+    latest_by_nutri = {}
+    for req in user_requests:
+        if req.nutritionist_id not in latest_by_nutri:
+            latest_by_nutri[req.nutritionist_id] = req
+
+    nutri_items = [
+        {'nutritionist': n, 'request': latest_by_nutri.get(n.id)}
+        for n in nutritionists
+    ]
+
+    return render(
+        request,
+        'USER/view_nutritionists.html',
+        {'nutri_items': nutri_items}
+    )
+
+
+def request_diet_plan(request, nutritionist_id):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'User':
+        return redirect('/login')
+
+    user = get_object_or_404(
+        UserRegistration,
+        login_id=request.session['userid']
+    )
+
+    nutritionist = get_object_or_404(
+        NutritionistRegistration,
+        id=nutritionist_id,
+        status='approved',
+        login__is_active=True
+    )
+
+    existing_active = DietPlanRequest.objects.filter(
+        user=user,
+        nutritionist=nutritionist,
+        status__in=['pending', 'accepted']
+    ).first()
+
+    if request.method == 'POST':
+
+        if existing_active:
+            messages.info(
+                request,
+                f'You already have a {existing_active.status} request with {nutritionist.name}.'
+            )
+            return redirect('/user_view_requests')
+
+        DietPlanRequest.objects.create(
+            user=user,
+            nutritionist=nutritionist,
+            message=request.POST.get('message', ''),
+            status='pending'
+        )
+
+        messages.success(
+            request,
+            f'Personal diet plan request sent to {nutritionist.name}.'
+        )
+        return redirect('/user_view_requests')
+
+    return render(
+        request,
+        'USER/request_diet_plan.html',
+        {
+            'nutritionist': nutritionist,
+            'existing_active': existing_active,
+        }
+    )
+
+
+def user_view_requests(request):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'User':
+        return redirect('/login')
+
+    user = get_object_or_404(
+        UserRegistration,
+        login_id=request.session['userid']
+    )
+
+    requests_list = DietPlanRequest.objects.filter(
+        user=user
+    ).select_related('nutritionist').order_by('-created_at')
+
+    return render(
+        request,
+        'USER/view_requests.html',
+        {'requests_list': requests_list}
+    )
+
+
+# ==========================================
+# 52. NUTRITIONIST — REQUESTS, USER FULL DETAILS & SUGGEST PLAN
+# ==========================================
+
+def nutritionist_view_requests(request):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'Nutritionist':
+        return redirect('/login')
+
+    nutritionist = get_object_or_404(
+        NutritionistRegistration,
+        login_id=request.session['userid']
+    )
+
+    requests_list = DietPlanRequest.objects.filter(
+        nutritionist=nutritionist
+    ).select_related('user').order_by('-created_at')
+
+    return render(
+        request,
+        'NUTRITIONIST/view_requests.html',
+        {'requests_list': requests_list}
+    )
+
+
+def accept_request(request, request_id):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'Nutritionist':
+        return redirect('/login')
+
+    nutritionist = get_object_or_404(
+        NutritionistRegistration,
+        login_id=request.session['userid']
+    )
+
+    plan_request = get_object_or_404(
+        DietPlanRequest,
+        id=request_id,
+        nutritionist=nutritionist
+    )
+
+    if request.method == 'POST':
+        plan_request.status = 'accepted'
+        plan_request.save(update_fields=['status', 'updated_at'])
+        messages.success(
+            request,
+            f'Accepted diet plan request from {plan_request.user.name}.'
+        )
+
+    return redirect('/nutritionist_view_requests')
+
+
+def reject_request(request, request_id):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'Nutritionist':
+        return redirect('/login')
+
+    nutritionist = get_object_or_404(
+        NutritionistRegistration,
+        login_id=request.session['userid']
+    )
+
+    plan_request = get_object_or_404(
+        DietPlanRequest,
+        id=request_id,
+        nutritionist=nutritionist
+    )
+
+    if request.method == 'POST':
+        plan_request.status = 'rejected'
+        plan_request.save(update_fields=['status', 'updated_at'])
+        messages.info(
+            request,
+            f'Rejected diet plan request from {plan_request.user.name}.'
+        )
+
+    return redirect('/nutritionist_view_requests')
+
+
+def nutritionist_view_user_details(request, user_id):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'Nutritionist':
+        return redirect('/login')
+
+    nutritionist = get_object_or_404(
+        NutritionistRegistration,
+        login_id=request.session['userid']
+    )
+
+    target_user = get_object_or_404(UserRegistration, id=user_id)
+
+    has_relation = (
+        DietPlanRequest.objects.filter(user=target_user, nutritionist=nutritionist).exists()
+        or DietPlan.objects.filter(user=target_user, nutritionist=nutritionist).exists()
+    )
+
+    if not has_relation:
+        messages.error(request, 'You do not have access to this member profile.')
+        return redirect('/nutritionist_view_requests')
+
+    accepted_request = DietPlanRequest.objects.filter(
+        user=target_user,
+        nutritionist=nutritionist,
+        status='accepted'
+    ).order_by('-created_at').first()
+
+    diet_plans = DietPlan.objects.filter(
+        user=target_user,
+        nutritionist=nutritionist
+    ).order_by('-created_at')
+
+    progress_logs = UserProgress.objects.filter(
+        user=target_user
+    ).select_related('diet_plan').order_by('-created_at')
+
+    return render(
+        request,
+        'NUTRITIONIST/user_details.html',
+        {
+            'target_user': target_user,
+            'accepted_request': accepted_request,
+            'diet_plans': diet_plans,
+            'progress_logs': progress_logs,
+        }
+    )
+
+
+def suggest_diet_plan(request, request_id):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'Nutritionist':
+        return redirect('/login')
+
+    nutritionist = get_object_or_404(
+        NutritionistRegistration,
+        login_id=request.session['userid'],
+        status='approved'
+    )
+
+    plan_request = get_object_or_404(
+        DietPlanRequest,
+        id=request_id,
+        nutritionist=nutritionist,
+        status='accepted'
+    )
+
+    target_user = plan_request.user
+
+    if request.method == 'POST':
+
+        title = request.POST.get('title')
+        description = request.POST.get('description')
+        diet_type = request.POST.get('diet_type')
+        goal = request.POST.get('goal')
+        daily_calories = request.POST.get('daily_calories') or 0
+
+        if not all([title, description, diet_type, goal]):
+            messages.error(request, 'Please fill all required fields.')
+            return redirect(f'/suggest_diet_plan/{plan_request.id}')
+
+        start_date, end_date, date_err = _validate_plan_dates(
+            request.POST.get('start_date') or None,
+            request.POST.get('end_date') or None,
+            require_dates=True,
+            allow_past_start=False
+        )
+        if date_err:
+            messages.error(request, date_err)
+            return redirect(f'/suggest_diet_plan/{plan_request.id}')
+
+        DietPlan.objects.create(
+            user=target_user,
+            nutritionist=nutritionist,
+            title=title,
+            description=description,
+            diet_type=diet_type,
+            goal=goal,
+            daily_calories=daily_calories,
+            breakfast=request.POST.get('breakfast', ''),
+            lunch=request.POST.get('lunch', ''),
+            dinner=request.POST.get('dinner', ''),
+            snack=request.POST.get('snack', ''),
+            content=request.POST.get('content', ''),
+            start_date=start_date,
+            end_date=end_date,
+            is_active=True
+        )
+
+        messages.success(
+            request,
+            f'Personalized diet plan suggested for {target_user.name}.'
+        )
+        return redirect(f'/nutritionist_view_user_details/{target_user.id}')
+
+    return render(
+        request,
+        'NUTRITIONIST/suggest_diet_plan.html',
+        {
+            'plan_request': plan_request,
+            'target_user': target_user,
+        }
+    )
+
+
+# ==========================================
+# 53. USER PROGRESS UPLOAD & VIEW
+# ==========================================
+
+def add_progress(request):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'User':
+        return redirect('/login')
+
+    user = get_object_or_404(
+        UserRegistration,
+        login_id=request.session['userid']
+    )
+
+    diet_plans = DietPlan.objects.filter(
+        user=user
+    ).order_by('-created_at')
+
+    if request.method == 'POST':
+
+        try:
+            current_weight = float(request.POST.get('current_weight'))
+            if current_weight <= 0:
+                raise ValueError
+        except (ValueError, TypeError):
+            messages.error(request, 'Please enter a valid current weight.')
+            return redirect('/add_progress')
+
+        diet_plan = None
+        diet_plan_id = request.POST.get('diet_plan')
+        if diet_plan_id:
+            diet_plan = get_object_or_404(DietPlan, id=diet_plan_id, user=user)
+
+        calories_raw = request.POST.get('calories_consumed')
+        calories_consumed = float(calories_raw) if calories_raw else None
+
+        UserProgress.objects.create(
+            user=user,
+            diet_plan=diet_plan,
+            current_weight=current_weight,
+            calories_consumed=calories_consumed,
+            workout_done=request.POST.get('workout_done', ''),
+            adherence_level=request.POST.get('adherence_level') or 'high',
+            notes=request.POST.get('notes', ''),
+            progress_image=request.FILES.get('progress_image')
+        )
+
+        messages.success(request, 'Progress uploaded successfully.')
+        return redirect('/user_view_progress')
+
+    return render(
+        request,
+        'USER/add_progress.html',
+        {'diet_plans': diet_plans}
+    )
+
+
+def user_view_progress(request):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'User':
+        return redirect('/login')
+
+    user = get_object_or_404(
+        UserRegistration,
+        login_id=request.session['userid']
+    )
+
+    progress_logs = UserProgress.objects.filter(
+        user=user
+    ).select_related('diet_plan').order_by('-created_at')
+
+    return render(
+        request,
+        'USER/view_progress.html',
+        {'progress_logs': progress_logs}
+    )
