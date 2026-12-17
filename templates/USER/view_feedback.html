@@ -6,31 +6,36 @@
 <div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
   <div>
     <h2 class="fw-bold text-white mb-1"><i class="bi bi-chat-dots me-2 text-success"></i>My Feedback</h2>
-    <p class="small text-secondary mb-0">Track your submitted reviews and nutritionist replies.</p>
+    <p class="small text-secondary mb-0">View nutritionist replies or edit your submitted feedback.</p>
   </div>
-  <a href="/add_feedback" class="btn btn-neo-primary btn-sm"><i class="bi bi-plus-circle me-1"></i> New Feedback</a>
+  <a href="/add_feedback" class="btn btn-neo-primary btn-sm"><i class="bi bi-plus-circle me-1"></i> Submit Feedback</a>
 </div>
 
 <div class="row g-3">
   {% for fb in feedbacks %}
   <div class="col-md-6">
-    <div class="glass-card p-4 h-100">
-      <div class="d-flex justify-content-between align-items-start mb-2">
-        <div>
-          <h5 class="text-white fw-bold mb-0">{{ fb.subject }}</h5>
-          <div class="small text-secondary">{{ fb.nutritionist.name|default:"General" }} &bull; {{ fb.created_at|date:"M d, Y" }}</div>
+    <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <h5 class="text-white fw-bold mb-0">{{ fb.subject }}</h5>
+            <div class="small text-secondary">{{ fb.nutritionist.name|default:"Nutritionist" }} &bull; {{ fb.created_at|date:"M d, Y" }}</div>
+          </div>
+          <span class="neo-badge neo-badge-pending"><i class="bi bi-star-fill"></i> {{ fb.rating }}/5</span>
         </div>
-        <span class="neo-badge neo-badge-pending"><i class="bi bi-star-fill"></i> {{ fb.rating }}/5</span>
+        <p class="small text-light mb-3">{{ fb.message }}</p>
+        {% if fb.reply %}
+          <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-success border-opacity-25 small mb-3">
+            <strong class="text-success d-block mb-1"><i class="bi bi-reply me-1"></i>Reply</strong>
+            <span class="text-secondary">{{ fb.reply }}</span>
+          </div>
+        {% else %}
+          <span class="small text-secondary fst-italic d-block mb-3">No reply yet</span>
+        {% endif %}
       </div>
-      <p class="small text-light mb-3">{{ fb.message }}</p>
-      {% if fb.reply %}
-        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-success border-opacity-25 small">
-          <strong class="text-success d-block mb-1"><i class="bi bi-reply me-1"></i>Reply</strong>
-          <span class="text-secondary">{{ fb.reply }}</span>
-        </div>
-      {% else %}
-        <span class="small text-secondary fst-italic">No reply yet</span>
-      {% endif %}
+      <div class="text-end border-top border-secondary border-opacity-25 pt-3">
+        <a href="/edit_feedback/{{ fb.id }}" class="btn btn-neo-outline btn-sm"><i class="bi bi-pencil me-1"></i> Edit Feedback</a>
+      </div>
     </div>
   </div>
   {% empty %}
