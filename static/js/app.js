@@ -19,4 +19,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }, 5500);
   });
+
+  // Enforce end_date >= start_date on diet plan forms
+  const startDateInput = document.getElementById('start_date');
+  const endDateInput = document.getElementById('end_date');
+  if (startDateInput && endDateInput) {
+    const syncDateBounds = () => {
+      if (startDateInput.value) {
+        endDateInput.min = startDateInput.value;
+        if (endDateInput.value && endDateInput.value < startDateInput.value) {
+          endDateInput.value = startDateInput.value;
+        }
+      }
+    };
+    startDateInput.addEventListener('change', syncDateBounds);
+    syncDateBounds();
+  }
 });
