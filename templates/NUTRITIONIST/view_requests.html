@@ -1,0 +1,72 @@
+{% extends 'NUTRITIONIST/base.html' %}
+
+{% block title %}Client Requests | Nutritionist Studio{% endblock %}
+
+{% block content %}
+<div class="page-hero-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h2 class="fw-bold text-white mb-1"><i class="bi bi-inbox me-2 text-info"></i>Personal Diet Plan Requests</h2>
+    <p class="small text-secondary mb-0">Accept or reject requests, inspect member details, and suggest personalized diet plans.</p>
+  </div>
+  <a href="/nutritionist_diet_plans" class="btn btn-neo-outline btn-sm">My Diet Plans</a>
+</div>
+
+<div class="neo-table-wrap">
+  <div class="table-responsive">
+    <table class="table neo-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Member</th>
+          <th>Health Goal &amp; Biometrics</th>
+          <th>Request Message</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requests_list %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>
+            <div class="fw-semibold text-white">{{ req.user.name }}</div>
+            <div class="small text-secondary">{{ req.user.email }}</div>
+          </td>
+          <td class="small">
+            <div class="text-info">{{ req.user.health_goal|default:"General" }}</div>
+            <div class="text-secondary">{{ req.user.age|default:"-" }}y &bull; {{ req.user.weight|default:"-" }}kg &bull; {{ req.user.food_preference|default:"-" }}</div>
+          </td>
+          <td class="small text-secondary">{{ req.message|default:"-"|truncatewords:14 }}</td>
+          <td><span class="neo-badge neo-badge-{{ req.status }}">{{ req.get_status_display }}</span></td>
+          <td class="small text-secondary">{{ req.created_at|date:"M d, Y" }}</td>
+          <td class="text-end">
+            <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+              <a href="/nutritionist_view_user_details/{{ req.user.id }}" class="btn btn-neo-outline btn-sm" title="View Full Details &amp; Progress">
+                <i class="bi bi-person-lines-fill me-1"></i>Details
+              </a>
+              {% if req.status == 'pending' %}
+                <form action="/accept_request/{{ req.id }}" method="POST" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-neo-success btn-sm"><i class="bi bi-check-lg"></i> Accept</button>
+                </form>
+                <form action="/reject_request/{{ req.id }}" method="POST" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-neo-danger btn-sm"><i class="bi bi-x-lg"></i> Reject</button>
+                </form>
+              {% elif req.status == 'accepted' %}
+                <a href="/suggest_diet_plan/{{ req.id }}" class="btn btn-neo-primary btn-sm">
+                  <i class="bi bi-journal-plus me-1"></i>Suggest Plan
+                </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-4 text-secondary">No client requests received yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
