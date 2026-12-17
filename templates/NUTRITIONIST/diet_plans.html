@@ -42,7 +42,8 @@
           </td>
           <td class="text-end">
             <div class="d-inline-flex gap-1">
-              <a href="/update_diet_plan/{{ p.id }}" class="btn btn-neo-outline btn-sm"><i class="bi bi-pencil"></i></a>
+              <a href="/nutritionist_view_user_details/{{ p.user.id }}" class="btn btn-neo-outline btn-sm" title="View User Details &amp; Progress"><i class="bi bi-person-lines-fill"></i></a>
+              <a href="/update_diet_plan/{{ p.id }}" class="btn btn-neo-outline btn-sm" title="Edit Diet Plan"><i class="bi bi-pencil"></i></a>
               <form action="/delete_diet_plan/{{ p.id }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this diet plan?');">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-neo-danger btn-sm"><i class="bi bi-trash"></i></button>
