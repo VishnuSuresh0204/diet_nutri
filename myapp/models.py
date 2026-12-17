@@ -391,3 +391,90 @@ class Report(models.Model):
 
     def __str__(self):
         return self.subject
+
+
+# ==========================================
+# DIET PLAN REQUEST (USER -> NUTRITIONIST)
+# ==========================================
+
+class DietPlanRequest(models.Model):
+
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('accepted', 'Accepted'),
+        ('rejected', 'Rejected'),
+    ]
+
+    user = models.ForeignKey(
+        UserRegistration,
+        on_delete=models.CASCADE,
+        related_name='diet_requests'
+    )
+
+    nutritionist = models.ForeignKey(
+        NutritionistRegistration,
+        on_delete=models.CASCADE,
+        related_name='received_requests'
+    )
+
+    message = models.TextField(blank=True)
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user.name} -> {self.nutritionist.name} ({self.status})"
+
+
+# ==========================================
+# USER PROGRESS
+# ==========================================
+
+class UserProgress(models.Model):
+
+    ADHERENCE_CHOICES = [
+        ('high', 'High (Followed Strictly)'),
+        ('medium', 'Moderate (Mostly Followed)'),
+        ('low', 'Low (Needs Adjustment)'),
+    ]
+
+    user = models.ForeignKey(
+        UserRegistration,
+        on_delete=models.CASCADE,
+        related_name='progress_logs'
+    )
+
+    diet_plan = models.ForeignKey(
+        DietPlan,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='progress_logs'
+    )
+
+    current_weight = models.FloatField()
+    calories_consumed = models.FloatField(null=True, blank=True)
+    workout_done = models.CharField(max_length=200, blank=True)
+    adherence_level = models.CharField(
+        max_length=20,
+        choices=ADHERENCE_CHOICES,
+        default='high'
+    )
+    notes = models.TextField(blank=True)
+    progress_image = models.ImageField(
+        upload_to='progress/',
+        blank=True,
+        null=True
+    )
+    recorded_date = models.DateField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.name} - {self.current_weight}kg ({self.recorded_date})"
+
